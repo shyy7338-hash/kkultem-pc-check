@@ -25,6 +25,59 @@
     return document.getElementById(id);
   }
 
+  function cshopById(id) {
+    return DATA.cshopItems.find((item) => item.id === id);
+  }
+
+  function renderShopBlock({ listId, titleId, linkId, disclosureId, title, itemIds, ctaText, ctaHref }) {
+    const list = el(listId);
+    if (!list) return;
+    if (titleId && el(titleId)) el(titleId).textContent = title;
+    if (linkId && el(linkId)) {
+      el(linkId).textContent = ctaText;
+      el(linkId).href = ctaHref || DATA.cshop.homeUrl;
+    }
+    if (disclosureId && el(disclosureId)) {
+      el(disclosureId).textContent = DATA.cshop.disclosure;
+    }
+
+    list.innerHTML = "";
+    itemIds.forEach((id) => {
+      const item = cshopById(id);
+      if (!item) return;
+      const li = document.createElement("li");
+      li.className = "shop-rec-item";
+
+      const a = document.createElement("a");
+      a.className = "shop-rec-link";
+      a.href = item.url || DATA.cshop.homeUrl;
+      a.target = "_blank";
+      a.rel = "noopener";
+
+      const meta = document.createElement("div");
+      meta.className = "shop-rec-meta";
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "shop-rec-name";
+      nameEl.textContent = item.name;
+
+      const reasonEl = document.createElement("span");
+      reasonEl.className = "shop-rec-reason";
+      reasonEl.textContent = item.reason;
+
+      const ctaEl = document.createElement("span");
+      ctaEl.className = "shop-rec-cta";
+      ctaEl.textContent = "샵에서 보기";
+
+      meta.appendChild(nameEl);
+      meta.appendChild(reasonEl);
+      a.appendChild(meta);
+      a.appendChild(ctaEl);
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+  }
+
   function setActiveNav(tabName) {
     state.activeTab = tabName;
     document.querySelectorAll(".nav-tab").forEach((btn) => {
@@ -352,6 +405,41 @@
       li.appendChild(a);
       gList.appendChild(li);
     });
+
+    let shopTitle = "이 사양 구성에 맞는 꿀템노트 추천템";
+    let shopItems = ["corsair_ddr5", "samsung_990pro", "artmu_dp14"];
+    let shopCta = "꿀템노트 크리에이터샵에서 전체 추천템 보기";
+    let shopHref = DATA.cshop.homeUrl;
+
+    if (onlyMacMini) {
+      shopTitle = "맥미니 셋업·외장 스토리지 추천 조합";
+      shopItems = ["quokkasee_dock", "satechi_hub", "acasis_tb4"];
+      shopCta = "크리에이터샵 맥미니·호환 컬렉션 보기";
+    } else if (recWatt >= 900 || gpuObj.level >= 4) {
+      shopTitle = "고전력·대형 작업 구성 추천 부품 (ATX 3.1 · 1000W)";
+      shopItems = ["nzxt_1000w", "corsair_ddr5", "samsung_990pro"];
+      shopCta = "크리에이터샵 조립PC 업그레이드 컬렉션 보기";
+    } else if (recWatt >= 750 || gpuObj.pcie5) {
+      shopTitle = "권장 사양에 맞춘 파워·메모리·SSD 추천";
+      shopItems = ["micronix_850w", "corsair_ddr5", "samsung_990pro"];
+      shopCta = "크리에이터샵에서 850W·업그레이드템 보기";
+    } else {
+      shopTitle = "메모리·모니터 연결·거치 추천템";
+      shopItems = ["corsair_ddr5", "artmu_dp14", "camel_mss1h"];
+      shopCta = "크리에이터샵 12개 추천 상품 전체 보기";
+      shopHref = DATA.cshop.productsUrl;
+    }
+
+    renderShopBlock({
+      listId: "specShopList",
+      titleId: "specShopTitle",
+      linkId: "specShopLink",
+      disclosureId: "specShopDisclosure",
+      title: shopTitle,
+      itemIds: shopItems,
+      ctaText: shopCta,
+      ctaHref: shopHref
+    });
   }
 
   function initSpecTab() {
@@ -487,6 +575,30 @@
       li.textContent = t;
       list.appendChild(li);
     });
+
+    let powerShopItems = ["micronix_850w", "nzxt_1000w"];
+    let powerShopTitle = "산출된 " + rec + "W 기준 여유 있는 ATX 3.1 풀모듈러 파워";
+    if (gpuW === 0) {
+      powerShopItems = ["quokkasee_dock", "ugreen_cm767", "camel_mss1h"];
+      powerShopTitle = "미니PC·내장 그래픽 책상 구성 추천템";
+    } else if (rec > 1000) {
+      powerShopItems = ["nzxt_1000w", "corsair_ddr5", "samsung_990pro"];
+      powerShopTitle = "고전력(1000W~1200W급) ATX 3.1 파워 · 핵심 부품 추천";
+    } else if (rec >= 900) {
+      powerShopItems = ["nzxt_1000w", "corsair_ddr5"];
+      powerShopTitle = "산출된 1000W 기준 ATX 3.1 풀모듈러 파워 추천";
+    }
+
+    renderShopBlock({
+      listId: "powerShopList",
+      titleId: "powerShopTitle",
+      linkId: "powerShopLink",
+      disclosureId: "powerShopDisclosure",
+      title: powerShopTitle,
+      itemIds: powerShopItems,
+      ctaText: gpuW === 0 ? "크리에이터샵에서 추천템 보기" : "크리에이터샵에서 추천 파워 보기",
+      ctaHref: DATA.cshop.homeUrl
+    });
   }
 
   function initCompatTab() {
@@ -577,6 +689,20 @@
       li.textContent = d;
       list.appendChild(li);
     });
+
+    const gpuShopItems = state.gpuCable === "12v"
+      ? ["micronix_850w", "nzxt_1000w", "artmu_dp14"]
+      : ["micronix_850w", "artmu_dp14", "camel_mss1h"];
+    renderShopBlock({
+      listId: "gpuShopList",
+      titleId: "gpuShopTitle",
+      linkId: "gpuShopLink",
+      disclosureId: "gpuShopDisclosure",
+      title: state.gpuCable === "12v" ? "12V-2x6 네이티브 파워 · VESA 인증 DP 케이블" : "그래픽카드 배선·모니터 연결 추천템",
+      itemIds: gpuShopItems,
+      ctaText: "크리에이터샵에서 관련 부품 보기",
+      ctaHref: DATA.cshop.homeUrl
+    });
   }
 
   function updateSsdSpeed() {
@@ -632,6 +758,30 @@
       li.textContent = h;
       list.appendChild(li);
     });
+
+    let ssdItems = ["ugreen_cm767", "samsung_t7_1tb", "acasis_tb4"];
+    let ssdTitle = "현재 연결 규격에 맞춘 외장 SSD · 인클로저";
+    if (port === "mac_usb4" && ssd === "usb4") {
+      ssdItems = ["acasis_tb4", "quokkasee_dock", "samsung_t7_1tb"];
+      ssdTitle = "맥 40Gbps 풀스피드 · 일체형 도킹 추천 조합";
+    } else if (port === "mac_usb4") {
+      ssdItems = ["quokkasee_dock", "satechi_hub", "acasis_tb4"];
+      ssdTitle = "맥미니 M4 책상 확장 · 병목 없는 외장 스토리지";
+    } else if (ssd === "gen2x2") {
+      ssdItems = ["samsung_t9_2tb", "acasis_tb4", "samsung_t7_1tb"];
+      ssdTitle = "20Gbps~40Gbps 초고속 외장 SSD 추천";
+    }
+
+    renderShopBlock({
+      listId: "ssdShopList",
+      titleId: "ssdShopTitle",
+      linkId: "ssdShopLink",
+      disclosureId: "ssdShopDisclosure",
+      title: ssdTitle,
+      itemIds: ssdItems,
+      ctaText: "크리에이터샵에서 외장 SSD · 독 보기",
+      ctaHref: DATA.cshop.homeUrl
+    });
   }
 
   function updateRamSocket() {
@@ -684,6 +834,20 @@
       li.textContent = d;
       list.appendChild(li);
     });
+
+    const ramItems = reqGen === "ddr5"
+      ? ["corsair_ddr5", "samsung_990pro", "micronix_850w"]
+      : ["samsung_990pro", "micronix_850w", "ugreen_cm767"];
+    renderShopBlock({
+      listId: "ramShopList",
+      titleId: "ramShopTitle",
+      linkId: "ramShopLink",
+      disclosureId: "ramShopDisclosure",
+      title: reqGen === "ddr5" ? "DDR5 호환 2장 듀얼 채널 · NVMe SSD 추천" : "기존 DDR4 보드 업그레이드 · 스토리지 추천템",
+      itemIds: ramItems,
+      ctaText: "크리에이터샵에서 PC 업그레이드템 보기",
+      ctaHref: reqGen === "ddr5" ? DATA.cshop.homeUrl : DATA.cshop.productsUrl
+    });
   }
 
   function applyQueryParams() {
@@ -724,6 +888,8 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (el("navShopLink")) el("navShopLink").href = DATA.cshop.homeUrl;
+    if (el("footerShopLink")) el("footerShopLink").href = DATA.cshop.homeUrl;
     initTabs();
     initSpecTab();
     initPowerTab();

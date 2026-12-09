@@ -27,6 +27,7 @@
         <button type="button" class="nav-tab is-active" data-tab="spec" aria-controls="panel-spec" aria-selected="true">사양 진단</button>
         <button type="button" class="nav-tab" data-tab="power" aria-controls="panel-power" aria-selected="false">파워 계산</button>
         <button type="button" class="nav-tab" data-tab="compat" aria-controls="panel-compat" aria-selected="false">부품 호환·병목</button>
+        <a href="https://cshop.naver.com/kkultemnote" target="_blank" rel="noopener" class="nav-link-shop" id="navShopLink">추천템 샵</a>
       </nav>
     </div>
   </header>
@@ -121,6 +122,13 @@
             <span class="helper-inline" id="powerCarryHint"></span>
           </div>
 
+          <div class="shop-rec-block" id="specShopBlock">
+            <h3 class="sub-title" id="specShopTitle">이 사양 구성에 맞는 꿀템노트 추천템</h3>
+            <ul class="shop-rec-list" id="specShopList"></ul>
+            <p class="shop-cta-wrap"><a href="https://cshop.naver.com/kkultemnote" target="_blank" rel="noopener" class="shop-inline-cta" id="specShopLink">꿀템노트 크리에이터샵에서 전체 추천템 보기</a></p>
+            <p class="shop-disclosure" id="specShopDisclosure">네이버 크리에이터샵·쇼핑 커넥트 활동의 일환으로, 링크를 통한 구매 발생 시 수수료를 제공받습니다.</p>
+          </div>
+
           <div class="guide-links-block">
             <h3 class="sub-title">함께 읽으면 반품을 줄이는 꿀템노트 기준</h3>
             <ul class="guide-link-list" id="specGuideLinks"></ul>
@@ -212,6 +220,13 @@
             <ul class="plain-list" id="powerNotesList"></ul>
           </div>
 
+          <div class="shop-rec-block" id="powerShopBlock">
+            <h3 class="sub-title" id="powerShopTitle">계산된 용량·규격에 맞는 추천 부품</h3>
+            <ul class="shop-rec-list" id="powerShopList"></ul>
+            <div class="shop-btn-row"><a href="https://cshop.naver.com/kkultemnote" target="_blank" rel="noopener" class="primary-btn shop-primary-btn" id="powerShopLink">크리에이터샵에서 추천 파워 보기</a></div>
+            <p class="shop-disclosure" id="powerShopDisclosure">네이버 크리에이터샵·쇼핑 커넥트 활동의 일환으로, 링크를 통한 구매 발생 시 수수료를 제공받습니다.</p>
+          </div>
+
           <div class="guide-links-block">
             <h3 class="sub-title">관련 꿀템노트 상세 체크 글</h3>
             <ul class="guide-link-list">
@@ -280,10 +295,17 @@
             <h3 class="sub-title">케이스 장착 판정 결과</h3>
             <div class="verdict-banner" id="gpuCaseVerdict"></div>
             <ul class="plain-list" id="gpuCaseDetails"></ul>
+            <div class="shop-rec-block" id="gpuShopBlock">
+              <h3 class="sub-title" id="gpuShopTitle">장착 여유·모니터 환경 맞춤 추천템</h3>
+              <ul class="shop-rec-list" id="gpuShopList"></ul>
+              <div class="shop-btn-row"><a href="https://cshop.naver.com/kkultemnote" target="_blank" rel="noopener" class="primary-btn shop-primary-btn" id="gpuShopLink">크리에이터샵에서 관련 부품 보기</a></div>
+              <p class="shop-disclosure" id="gpuShopDisclosure">네이버 크리에이터샵·쇼핑 커넥트 활동의 일환으로, 링크를 통한 구매 발생 시 수수료를 제공받습니다.</p>
+            </div>
             <div class="guide-links-block">
               <h3 class="sub-title">관련 상세 체크 가이드</h3>
               <ul class="guide-link-list">
                 <li><a href="https://blog.naver.com/shyy7338/224503080603" target="_blank" rel="noopener">그래픽카드 크기, 길이·두께·옆판 여유까지 케이스 호환 체크</a></li>
+                <li><a href="https://blog.naver.com/shyy7338/224509933085" target="_blank" rel="noopener">HDMI DP 차이, 4K 고주사율·지싱크 모니터 연결 기준</a></li>
               </ul>
             </div>
           </div>
@@ -340,9 +362,16 @@
               </div>
             </div>
             <ul class="plain-list" id="ssdSpeedDetails"></ul>
+            <div class="shop-rec-block" id="ssdShopBlock">
+              <h3 class="sub-title" id="ssdShopTitle">연결 규격에 맞는 외장 SSD · 인클로저</h3>
+              <ul class="shop-rec-list" id="ssdShopList"></ul>
+              <div class="shop-btn-row"><a href="https://cshop.naver.com/kkultemnote" target="_blank" rel="noopener" class="primary-btn shop-primary-btn" id="ssdShopLink">크리에이터샵에서 외장 SSD · 독 보기</a></div>
+              <p class="shop-disclosure" id="ssdShopDisclosure">네이버 크리에이터샵·쇼핑 커넥트 활동의 일환으로, 링크를 통한 구매 발생 시 수수료를 제공받습니다.</p>
+            </div>
             <div class="guide-links-block">
               <h3 class="sub-title">관련 상세 체크 가이드</h3>
               <ul class="guide-link-list">
+                <li><a href="https://blog.naver.com/shyy7338/224509936403" target="_blank" rel="noopener">NVMe 외장케이스 vs 완제품 외장 SSD, 어떤 쪽이 실속 있을까</a></li>
                 <li><a href="https://blog.naver.com/shyy7338/224507952046" target="_blank" rel="noopener">외장 SSD 속도 안 나올 때, 병목 구간 3곳 피하기</a></li>
                 <li><a href="https://blog.naver.com/shyy7338/224507953206" target="_blank" rel="noopener">맥미니 허브, M4 전용 독과 썬더볼트 허브 뭐가 다를까</a></li>
               </ul>
@@ -387,11 +416,18 @@
             <h3 class="sub-title">소켓 · 메모리 호환 판정</h3>
             <div class="verdict-banner" id="ramSocketVerdict"></div>
             <ul class="plain-list" id="ramSocketDetails"></ul>
+            <div class="shop-rec-block" id="ramShopBlock">
+              <h3 class="sub-title" id="ramShopTitle">호환 플랫폼 기준 업그레이드 추천템</h3>
+              <ul class="shop-rec-list" id="ramShopList"></ul>
+              <div class="shop-btn-row"><a href="https://cshop.naver.com/kkultemnote" target="_blank" rel="noopener" class="primary-btn shop-primary-btn" id="ramShopLink">크리에이터샵에서 PC 업그레이드템 보기</a></div>
+              <p class="shop-disclosure" id="ramShopDisclosure">네이버 크리에이터샵·쇼핑 커넥트 활동의 일환으로, 링크를 통한 구매 발생 시 수수료를 제공받습니다.</p>
+            </div>
             <div class="guide-links-block">
               <h3 class="sub-title">관련 상세 체크 가이드</h3>
               <ul class="guide-link-list">
                 <li><a href="https://blog.naver.com/shyy7338/224507950669" target="_blank" rel="noopener">DDR4 DDR5 차이, 슬롯 홈부터 체감 차이까지 정리</a></li>
                 <li><a href="https://blog.naver.com/shyy7338/224503069717" target="_blank" rel="noopener">CPU 소켓 종류, LGA1700·1851과 AM4·AM5 호환 한눈에</a></li>
+                <li><a href="https://blog.naver.com/shyy7338/224509929693" target="_blank" rel="noopener">메인보드 규격, ATX·mATX·ITX 크기와 케이스 호환 기준</a></li>
               </ul>
             </div>
           </div>
@@ -402,8 +438,12 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p>제시된 사양과 전력 수치는 제조사 공식 사양과 일반 기준을 바탕으로 한 참고치입니다. 실제 부품 주문 전 케이스, 메인보드 QVL, 파워 상세 페이지를 함께 확인하세요.</p>
-      <p><a href="https://blog.naver.com/shyy7338" target="_blank" rel="noopener">꿀템노트 네이버 블로그 바로가기</a></p>
+      <p>제시된 사양과 전력 수치는 제조사 공식 사양과 일반 기준을 바탕으로 한 참고치이며, 추천 상품 링크에는 네이버 크리에이터샵·쇼핑 커넥트 제휴 수수료가 포함될 수 있습니다.</p>
+      <p class="footer-links">
+        <a href="https://blog.naver.com/shyy7338" target="_blank" rel="noopener">꿀템노트 블로그</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://cshop.naver.com/kkultemnote" target="_blank" rel="noopener" id="footerShopLink">꿀템노트 크리에이터샵</a>
+      </p>
     </div>
   </footer>
 

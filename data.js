@@ -248,8 +248,90 @@ window.KKULTEM_DATA = {
     "35": { title: "파워 용량 계산, 750W·850W ATX 3.1 어느 쪽이 적당할까", url: "https://blog.naver.com/shyy7338/224503072473" },
     "36": { title: "DDR4 DDR5 차이, 슬롯 홈부터 체감 차이까지 정리", url: "https://blog.naver.com/shyy7338/224507950669" },
     "37": { title: "외장 SSD 속도 안 나올 때, 병목 구간 3곳 피하기", url: "https://blog.naver.com/shyy7338/224507952046" },
-    "39": { title: "맥미니 허브, M4 전용 독과 썬더볼트 허브 뭐가 다를까", url: "https://blog.naver.com/shyy7338/224507953206" }
+    "39": { title: "맥미니 허브, M4 전용 독과 썬더볼트 허브 뭐가 다를까", url: "https://blog.naver.com/shyy7338/224507953206" },
+    "40": { title: "메인보드 규격, ATX·mATX·ITX 크기와 케이스 호환 기준", url: "https://blog.naver.com/shyy7338/224509929693" },
+    "41": { title: "HDMI DP 차이, 4K 고주사율·지싱크 모니터 연결 기준", url: "https://blog.naver.com/shyy7338/224509933085" },
+    "42": { title: "NVMe 외장케이스 vs 완제품 외장 SSD, 어떤 쪽이 실속 있을까", url: "https://blog.naver.com/shyy7338/224509936403" }
   },
+  cshop: {
+    homeUrl: "https://cshop.naver.com/kkultemnote",
+    productsUrl: "https://cshop.naver.com/kkultemnote/products",
+    disclosure: "네이버 크리에이터샵·쇼핑 커넥트 활동의 일환으로, 링크를 통한 구매 발생 시 수수료를 제공받습니다."
+  },
+  cshopItems: [
+    {
+      id: "quokkasee_dock",
+      name: "쿼카씨 맥미니 M4·M5·M6 도킹스테이션 멀티 USB허브 M.2 인클로저",
+      reason: "맥미니 본체 아래 일체형 거치 · 허브와 M.2 NVMe 스토리지 동시 확장",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "satechi_hub",
+      name: "사테치 맥미니 M6·M5 Pro·M4 스탠드 C타입허브 NVMe M.2 케이스",
+      reason: "전면 USB·SD 접근성을 살린 스탠드형 맥미니 전용 독",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "acasis_tb4",
+      name: "아카시스 TBU405PRO M1 썬더볼트4 40Gbps NVMe 외장 SSD 케이스",
+      reason: "맥미니 후면 USB4·윈도우 썬더볼트4에서 40Gbps 대역폭을 끌어내는 쿨링 인클로저",
+      url: "https://cshop.naver.com/kkultemnote/products"
+    },
+    {
+      id: "ugreen_cm767",
+      name: "유그린 USB3.2 Gen2 10Gbps M.2 NVMe SATA SSD 인클로저 CM767",
+      reason: "남는 M.2 SSD를 알루미늄 방열 구조로 재활용하는 10Gbps 겸용 케이스",
+      url: "https://cshop.naver.com/kkultemnote/products"
+    },
+    {
+      id: "samsung_t7_1tb",
+      name: "삼성전자 포터블 외장 SSD T7 정품 1TB (파우치 포함)",
+      reason: "조립 없이 바로 쓰는 10Gbps 완제품 · 안정적인 발열 제어와 휴대성",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "samsung_t9_2tb",
+      name: "삼성 외장 SSD T9 USB 3.2 Gen2x2 2TB 단품",
+      reason: "윈도우 Gen2x2 직결 포트용 20Gbps 대용량 고속 외장 스토리지",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "micronix_850w",
+      name: "마이크로닉스 Classic II 850W 80PLUS GOLD 풀모듈러 ATX 3.1",
+      reason: "네이티브 12V-2x6 케이블 지원 · RTX 5070~5080급 주력 게이밍·작업용 추천",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "nzxt_1000w",
+      name: "NZXT C1000 1000W 80PLUS 골드 풀모듈러 ATX 3.1 블랙",
+      reason: "고전력 그래픽카드와 로컬 AI·렌더링 장시간 풀로드에 여유로운 1000W 정격",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "corsair_ddr5",
+      name: "커세어 DDR5-6000 CL36 VENGEANCE 32GB (16GB×2장 세트)",
+      reason: "AM5·LGA1851 플랫폼 권장 2장 듀얼 채널 구성 · 게임·언리얼·4K 작업 표준",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "samsung_990pro",
+      name: "삼성전자 삼성 990 PRO M.2 NVMe SSD (정품)",
+      reason: "디램(DRAM) 탑재 PCIe 4.0 고속 내장 SSD · 대용량 프로젝트·모델 캐시용",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "artmu_dp14",
+      name: "아트뮤 VESA 인증 DP to DP 1.4 8K 케이블 메탈 2m",
+      reason: "20번 핀 더미 처리와 VESA 인증으로 4K 고주사율·지싱크 호환 안정 연결",
+      url: "https://cshop.naver.com/kkultemnote/products"
+    },
+    {
+      id: "camel_mss1h",
+      name: "카멜마운트 MSS1H 싱글 고중량 모니터 거치대 모니터암",
+      reason: "무거운 대형 모니터 시야 높이를 맞추고 좁은 책상 바닥 공간을 넓히는 암",
+      url: "https://cshop.naver.com/kkultemnote/products"
+    }
+  ],
   cpuPresets: [
     { label: "보급 6코어 (i3-14100 / R5 5500 ~ 65W)", watts: 65 },
     { label: "중급 6~8코어 (R5 7500F / 7800X3D ~ 110W)", watts: 110 },

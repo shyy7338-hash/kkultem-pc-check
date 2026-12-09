@@ -115,6 +115,23 @@ a:hover {
   border-bottom-color: var(--accent);
 }
 
+.nav-link-shop {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  border-bottom: 2px solid transparent;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-shop:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
 /* 메인 작업 영역: 즉시 열리는 도구형 마스트헤드 */
 .workspace {
   max-width: 1200px;
@@ -495,6 +512,116 @@ a:hover {
   margin-bottom: 6px;
 }
 
+/* 크리에이터샵 추천 연결 블록: 테두리 카드 중첩 없이 표면 톤과 1px 구분선으로 정돈 */
+.shop-rec-block {
+  margin-top: 20px;
+  padding: 18px 20px;
+  background-color: var(--surface-subtle);
+  border-radius: 10px;
+}
+
+.shop-rec-block .sub-title {
+  margin-bottom: 10px;
+}
+
+.shop-rec-list {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.shop-rec-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.shop-rec-item:last-child {
+  border-bottom: 0;
+}
+
+.shop-rec-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  color: var(--ink);
+  transition: color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shop-rec-link:hover {
+  text-decoration: none;
+}
+
+.shop-rec-link:hover .shop-rec-name,
+.shop-rec-link:hover .shop-rec-cta {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.shop-rec-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shop-rec-name {
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.shop-rec-reason {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.shop-rec-cta {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.shop-cta-wrap,
+.shop-btn-row {
+  margin: 0;
+}
+
+.shop-primary-btn {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.shop-primary-btn:hover {
+  text-decoration: none;
+  color: #FFFFFF;
+}
+
+.shop-inline-cta {
+  display: inline-block;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.shop-disclosure {
+  margin: 10px 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
 /* 파워 계산 탭 */
 .watt-inline {
   display: flex;
@@ -720,15 +847,16 @@ a:hover {
   .main-nav {
     width: 100%;
     height: auto;
-    gap: 18px;
+    gap: 14px;
     border-top: 1px solid var(--border);
     padding-top: 4px;
   }
 
-  .nav-tab {
+  .nav-tab,
+  .nav-link-shop {
     font-size: var(--text-sm);
     height: auto;
-    padding: 8px 2px;
+    padding: 8px 0;
   }
 
   .masthead h1 {
@@ -742,6 +870,21 @@ a:hover {
   .control-pane,
   .result-pane {
     padding: 18px 16px;
+  }
+
+  .shop-rec-block {
+    padding: 16px 14px;
+  }
+
+  .shop-rec-link {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .shop-primary-btn {
+    width: 100%;
+    text-align: center;
   }
 
   .workload-grid,
@@ -789,12 +932,14 @@ a:hover {
   }
 
   .nav-tab,
+  .nav-link-shop,
   .text-input,
   .select-input,
   .num-input,
   .work-item,
   .seg-btn,
   .primary-btn,
+  .shop-rec-link,
   .meter-fill {
     transition: none;
   }
