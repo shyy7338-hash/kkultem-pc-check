@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>꿀템노트 PC 체크 | 조립PC·맥미니 사양·파워·호환 계산기</title>
+  <meta name="description" content="게임·4K 영상편집·언리얼 5·로컬 AI 작업별 권장 사양과 정격 파워 용량, GPU 크기·외장 SSD 속도·DDR4/DDR5 호환을 바로 진단합니다.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="꿀템노트 PC 체크 · 사양 · 파워 · 부품 호환 계산기">
+  <meta property="og:description" content="공식 사양 기준 조립PC·맥미니 권장 견적, ATX 3.1 파워 용량, GPU·외장 SSD·램 호환을 한 곳에서 체크하세요.">
+  <meta property="og:url" content="https://shyy7338-hash.github.io/kkultem-pc-check/">
+  <meta property="og:image" content="https://shyy7338-hash.github.io/kkultem-pc-check/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="꿀템노트 PC 체크 · 사양 · 파워 · 부품 호환 계산기">
+  <meta name="twitter:image" content="https://shyy7338-hash.github.io/kkultem-pc-check/og-card.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a href="#spec" class="brand-wordmark" id="brandHome">꿀템노트 PC 체크</a>
+      <nav class="main-nav" aria-label="도구 메뉴">
+        <button type="button" class="nav-tab is-active" data-tab="spec" aria-controls="panel-spec" aria-selected="true">사양 진단</button>
+        <button type="button" class="nav-tab" data-tab="power" aria-controls="panel-power" aria-selected="false">파워 계산</button>
+        <button type="button" class="nav-tab" data-tab="compat" aria-controls="panel-compat" aria-selected="false">부품 호환·병목</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="masthead">
+      <h1>내 작업에 맞는 조립PC 사양과 부품 호환을 바로 계산합니다</h1>
+      <p class="masthead-sub">게임, 4K 영상, 언리얼 엔진, 로컬 AI까지 여러 작업을 겹쳐 선택하면 가장 먼저 병목이 걸리는 부품 기준으로 최저·권장·여유 사양과 파워 용량을 함께 계산해 줍니다.</p>
+    </section>
+
+    <!-- 탭 1: 작업·게임별 조립PC 사양 진단 -->
+    <section id="panel-spec" class="tool-panel is-active" role="tabpanel">
+      <div class="split-layout">
+        <div class="control-pane">
+          <h2>할 작업이나 게임을 고르거나 직접 입력하세요</h2>
+
+          <div class="field-block">
+            <label for="customQueryInput" class="field-label">자연어 검색 · 목록에 없는 프로그램 추가 입력</label>
+            <div class="input-row">
+              <input type="text" id="customQueryInput" class="text-input" placeholder="예: 언리얼5, GPT6 로컬 AI, 오버워치 144Hz, 4K 프리미어" autocomplete="off">
+            </div>
+            <p class="helper-text" id="queryMatchNote">쉼표나 띄어쓰기로 여러 개를 함께 적으면 관련 항목이 자동 반영됩니다.</p>
+          </div>
+
+          <div class="custom-fallback-box" id="customFallbackBox" hidden>
+            <label for="customCategorySelect" class="field-label">목록 외 입력 작업 성격 (<span id="customUnknownLabel"></span>)</label>
+            <select id="customCategorySelect" class="select-input">
+              <option value="office">일반 사무 · 웹 서핑 · 가벼운 문서</option>
+              <option value="esports">온라인·고주사율 게임 (FPS · AOS · MMORPG)</option>
+              <option value="aaa">최신 AAA 3D 게임 · 고해상도 렌더링</option>
+              <option value="creator" selected>3D 엔진(언리얼·블렌더) · 4K 영상편집 · 컴파일</option>
+              <option value="ai">로컬 AI 추론 · LLM · 이미지/영상 생성</option>
+            </select>
+          </div>
+
+          <div class="field-block">
+            <div class="label-row">
+              <span class="field-label">핵심 작업 · 게임 선택 (복수 선택 가능)</span>
+              <button type="button" class="text-action" id="clearPresetsBtn">선택 초기화</button>
+            </div>
+            <div class="workload-grid" id="workloadGrid" role="group" aria-label="작업 및 게임 목록"></div>
+          </div>
+
+          <div class="field-block">
+            <span class="field-label">해상도 · 프로젝트 규모</span>
+            <div class="seg-group" id="scaleSeg" role="group" aria-label="해상도 및 작업 규모">
+              <button type="button" class="seg-btn" data-scale="fhd">FHD · 입문</button>
+              <button type="button" class="seg-btn is-selected" data-scale="qhd">QHD · 표준</button>
+              <button type="button" class="seg-btn" data-scale="uhd">4K · 대형</button>
+            </div>
+          </div>
+          <div class="field-block">
+            <span class="field-label">프레임 · 동시 작업 부하</span>
+            <div class="seg-group" id="loadSeg" role="group" aria-label="주사율 및 부하">
+              <button type="button" class="seg-btn" data-load="60">60Hz · 단일</button>
+              <button type="button" class="seg-btn is-selected" data-load="144">144Hz+ · 멀티</button>
+              <button type="button" class="seg-btn" data-load="240">240Hz · 풀로드</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-pane" aria-live="polite">
+          <div class="result-top">
+            <div>
+              <h2 id="specResultHeading">조합 기준 권장 견적 요약</h2>
+              <p class="result-summary-line" id="specSelectionSummary"></p>
+            </div>
+            <div class="seg-group" id="tierSeg" role="group" aria-label="사양 등급 선택">
+              <button type="button" class="seg-btn" data-tier="min">최저 사양</button>
+              <button type="button" class="seg-btn is-selected" data-tier="rec">권장 사양</button>
+              <button type="button" class="seg-btn" data-tier="high">여유 사양</button>
+            </div>
+          </div>
+
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">핵심 부품</th>
+                <th scope="col">추천 기준 사양</th>
+              </tr>
+            </thead>
+            <tbody id="specTableBody"></tbody>
+          </table>
+
+          <div class="insight-block">
+            <h3 class="sub-title">이 조합에서 먼저 걸리는 병목 포인트</h3>
+            <ul class="plain-list" id="specBottleneckList"></ul>
+          </div>
+
+          <div class="cta-row">
+            <button type="button" class="primary-btn" id="sendToPowerBtn">이 사양으로 파워 용량 계산하기</button>
+            <span class="helper-inline" id="powerCarryHint"></span>
+          </div>
+
+          <div class="guide-links-block">
+            <h3 class="sub-title">함께 읽으면 반품을 줄이는 꿀템노트 기준</h3>
+            <ul class="guide-link-list" id="specGuideLinks"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 조립PC 파워 용량 계산기 -->
+    <section id="panel-power" class="tool-panel" role="tabpanel" hidden>
+      <div class="split-layout">
+        <div class="control-pane">
+          <h2>CPU와 그래픽카드 전력으로 적정 파워를 계산합니다</h2>
+
+          <div class="field-block">
+            <label for="cpuSelect" class="field-label">CPU 등급 선택</label>
+            <select id="cpuSelect" class="select-input"></select>
+            <div class="watt-inline">
+              <label for="cpuWattInput" class="helper-text">최대 터보 전력 (직접 수정 가능)</label>
+              <div class="number-unit">
+                <input type="number" id="cpuWattInput" class="num-input" min="25" max="400" step="5" value="140">
+                <span>W</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="gpuSelect" class="field-label">그래픽카드 등급 선택</label>
+            <select id="gpuSelect" class="select-input"></select>
+            <div class="watt-inline">
+              <label for="gpuWattInput" class="helper-text">그래픽카드 TGP (직접 수정 가능)</label>
+              <div class="number-unit">
+                <input type="number" id="gpuWattInput" class="num-input" min="0" max="700" step="5" value="285">
+                <span>W</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-block">
+            <div class="label-row">
+              <label for="extraWattRange" class="field-label">메인보드 · 램 · NVMe SSD · 쿨링팬 기타 부하</label>
+              <span class="tabular-val" id="extraWattLabel">100W</span>
+            </div>
+            <input type="range" id="extraWattRange" class="range-input" min="60" max="180" step="10" value="100">
+          </div>
+
+          <div class="field-block">
+            <span class="field-label">순간 피크 · 장시간 작업 여유율</span>
+            <div class="seg-group" id="marginSeg" role="group" aria-label="파워 여유율 선택">
+              <button type="button" class="seg-btn" data-margin="1.3">1.3배 (기본)</button>
+              <button type="button" class="seg-btn is-selected" data-margin="1.4">1.4배 (권장)</button>
+              <button type="button" class="seg-btn" data-margin="1.5">1.5배 (AI · 추후 업글)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-pane" aria-live="polite">
+          <h2>파워 서플라이 산출 결과</h2>
+
+          <div class="kpi-strip">
+            <div class="kpi-cell">
+              <span class="kpi-label">시스템 최대 합산</span>
+              <strong class="kpi-value" id="powerTotalMax">525W</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">여유율 반영 필요치</span>
+              <strong class="kpi-value" id="powerWithMargin">735W</strong>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">추천 정격 용량</span>
+              <strong class="kpi-value accent-text" id="powerRecommended">750W</strong>
+            </div>
+          </div>
+
+          <div class="meter-block">
+            <div class="label-row">
+              <span class="field-label">추천 파워 대비 예상 최대 부하율</span>
+              <span class="tabular-val" id="powerLoadPercent">70%</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-optimal-zone" title="80 PLUS 고효율 50~70% 권장 구간"></div>
+              <div class="meter-fill" id="powerMeterFill"></div>
+            </div>
+            <p class="helper-text" id="powerEfficiencyNote"></p>
+          </div>
+
+          <div class="insight-block">
+            <h3 class="sub-title">보조전원 커넥터 · 규격 체크</h3>
+            <ul class="plain-list" id="powerNotesList"></ul>
+          </div>
+
+          <div class="guide-links-block">
+            <h3 class="sub-title">관련 꿀템노트 상세 체크 글</h3>
+            <ul class="guide-link-list">
+              <li><a href="https://blog.naver.com/shyy7338/224503072473" target="_blank" rel="noopener">파워 용량 계산, 750W·850W ATX 3.1 어느 쪽이 적당할까</a></li>
+              <li><a href="https://blog.naver.com/shyy7338/224503066841" target="_blank" rel="noopener">그래픽카드 보조전원, 8핀 Y자 케이블과 12V-2x6 차이 정리</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 부품 호환 · 속도 병목 체크 -->
+    <section id="panel-compat" class="tool-panel" role="tabpanel" hidden>
+      <div class="compat-header-row">
+        <h2>주문 전 반품 막는 호환 · 병목 진단</h2>
+        <div class="seg-group" id="compatModeSeg" role="group" aria-label="호환 진단 항목">
+          <button type="button" class="seg-btn is-selected" data-compat="gpu-case">그래픽카드 케이스 크기</button>
+          <button type="button" class="seg-btn" data-compat="ssd-speed">외장 SSD 속도 병목</button>
+          <button type="button" class="seg-btn" data-compat="ram-socket">DDR4·DDR5 소켓 호환</button>
+        </div>
+      </div>
+
+      <!-- 3-1: 그래픽카드 케이스 크기 -->
+      <div class="compat-view is-active" id="compat-gpu-case">
+        <div class="split-layout">
+          <div class="control-pane">
+            <h3>케이스 내부 공간과 그래픽카드 치수 입력</h3>
+            <div class="field-block">
+              <div class="label-row">
+                <label for="caseLengthRange" class="field-label">케이스 지원 최대 GPU 길이</label>
+                <span class="tabular-val" id="caseLengthVal">340mm</span>
+              </div>
+              <input type="range" id="caseLengthRange" class="range-input" min="220" max="430" step="5" value="340">
+            </div>
+            <div class="field-block">
+              <div class="label-row">
+                <label for="gpuLengthRange" class="field-label">구매 예정 그래픽카드 가로 길이</label>
+                <span class="tabular-val" id="gpuLengthVal">312mm</span>
+              </div>
+              <input type="range" id="gpuLengthRange" class="range-input" min="170" max="380" step="2" value="312">
+            </div>
+            <div class="field-row-2">
+              <div class="field-block">
+                <label for="caseCoolerLimit" class="field-label">케이스 측면 여유 폭 (mm)</label>
+                <input type="number" id="caseCoolerLimit" class="num-input full" min="120" max="200" value="165">
+              </div>
+              <div class="field-block">
+                <label for="gpuWidthInput" class="field-label">그래픽카드 높이·폭 (mm)</label>
+                <input type="number" id="gpuWidthInput" class="num-input full" min="95" max="165" value="138">
+              </div>
+            </div>
+            <div class="field-block">
+              <span class="field-label">전면 라디에이터 장착 및 보조전원 커넥터 종류</span>
+              <div class="seg-group" id="gpuCableSeg" role="group">
+                <button type="button" class="seg-btn is-selected" data-gpucable="12v">12V-2x6(16핀) 커넥터</button>
+                <button type="button" class="seg-btn" data-gpucable="8pin">기존 8핀 커넥터</button>
+              </div>
+              <label class="inline-check">
+                <input type="checkbox" id="frontRadCheck">
+                <span>케이스 앞쪽에 수냉 라디에이터·팬 추가 장착함 (길이 약 30mm 차감)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="result-pane" aria-live="polite">
+            <h3 class="sub-title">케이스 장착 판정 결과</h3>
+            <div class="verdict-banner" id="gpuCaseVerdict"></div>
+            <ul class="plain-list" id="gpuCaseDetails"></ul>
+            <div class="guide-links-block">
+              <h3 class="sub-title">관련 상세 체크 가이드</h3>
+              <ul class="guide-link-list">
+                <li><a href="https://blog.naver.com/shyy7338/224503080603" target="_blank" rel="noopener">그래픽카드 크기, 길이·두께·옆판 여유까지 케이스 호환 체크</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-2: 외장 SSD 속도 병목 -->
+      <div class="compat-view" id="compat-ssd-speed" hidden>
+        <div class="split-layout">
+          <div class="control-pane">
+            <h3>연결 경로 3단계를 각각 선택하세요</h3>
+            <div class="field-block">
+              <label for="hostPortSelect" class="field-label">1. PC · 맥 본체 연결 포트 규격</label>
+              <select id="hostPortSelect" class="select-input">
+                <option value="usb2">전면 구형 포트 / 무전원 저가 허브 (USB 2.0 · 480Mbps)</option>
+                <option value="gen1">USB 3.2 Gen1 (5Gbps)</option>
+                <option value="gen2">USB 3.2 Gen2 (10Gbps · 맥 전면/일반 C)</option>
+                <option value="gen2x2">윈도우 메인보드 USB 3.2 Gen2x2 (20Gbps)</option>
+                <option value="mac_usb4" selected>맥북 · 맥미니 후면 USB4 / 썬더볼트 (40Gbps, 20Gbps 미지원)</option>
+                <option value="win_usb4">윈도우 USB4 / 썬더볼트 4 (40Gbps, 20Gbps 하위 지원)</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <label for="cableSpecSelect" class="field-label">2. 사용하는 USB-C 케이블 규격</label>
+              <select id="cableSpecSelect" class="select-input">
+                <option value="usb2">충전 전용 PD 60W·100W 케이블 (데이터 480Mbps)</option>
+                <option value="gen1">USB 3.0 5Gbps 케이블</option>
+                <option value="gen2">USB 3.2 10Gbps 데이터 케이블</option>
+                <option value="gen2x2">20Gbps 표기 데이터 케이블</option>
+                <option value="usb4" selected>USB4 / 썬더볼트 40Gbps 인증 케이블 (80cm 이하)</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <label for="ssdDriveSelect" class="field-label">3. 외장 SSD · 인클로저 등급</label>
+              <select id="ssdDriveSelect" class="select-input">
+                <option value="gen1">보급형 USB 3.2 Gen1 외장 SSD (5Gbps)</option>
+                <option value="gen2">주력형 10Gbps 외장 SSD · NVMe 케이스</option>
+                <option value="gen2x2" selected>고속 20Gbps (USB 3.2 Gen2x2) 외장 SSD</option>
+                <option value="usb4">초고속 USB4 / 썬더볼트 40Gbps 외장 SSD</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="result-pane" aria-live="polite">
+            <h3 class="sub-title">예상 실전 속도 및 병목 진단</h3>
+            <div class="verdict-banner" id="ssdSpeedVerdict"></div>
+            <div class="meter-block">
+              <div class="label-row">
+                <span class="field-label">최대 순차 읽기·쓰기 예상 구간</span>
+                <span class="tabular-val" id="ssdSpeedLabel"></span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-fill" id="ssdSpeedFill"></div>
+              </div>
+            </div>
+            <ul class="plain-list" id="ssdSpeedDetails"></ul>
+            <div class="guide-links-block">
+              <h3 class="sub-title">관련 상세 체크 가이드</h3>
+              <ul class="guide-link-list">
+                <li><a href="https://blog.naver.com/shyy7338/224507952046" target="_blank" rel="noopener">외장 SSD 속도 안 나올 때, 병목 구간 3곳 피하기</a></li>
+                <li><a href="https://blog.naver.com/shyy7338/224507953206" target="_blank" rel="noopener">맥미니 허브, M4 전용 독과 썬더볼트 허브 뭐가 다를까</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-3: DDR4·DDR5 소켓 호환 -->
+      <div class="compat-view" id="compat-ram-socket" hidden>
+        <div class="split-layout">
+          <div class="control-pane">
+            <h3>메인보드 플랫폼과 메모리·쿨러 구성을 확인하세요</h3>
+            <div class="field-block">
+              <label for="boardPlatformSelect" class="field-label">CPU · 메인보드 소켓 플랫폼</label>
+              <select id="boardPlatformSelect" class="select-input">
+                <option value="am4">AMD AM4 (라이젠 5000 이하 · B550 / A520 등)</option>
+                <option value="am5" selected>AMD AM5 (라이젠 7000 · 9000 · B650 / X870 등)</option>
+                <option value="lga1700_d4">인텔 LGA1700 · DDR4 지원 보드</option>
+                <option value="lga1700_d5">인텔 LGA1700 · DDR5 지원 보드</option>
+                <option value="lga1851">인텔 LGA1851 (코어 울트라 200S · B860 / Z890 등)</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <span class="field-label">구매하려는 데스크톱 램 세대</span>
+              <div class="seg-group" id="ramGenSeg" role="group">
+                <button type="button" class="seg-btn" data-ramgen="ddr4">DDR4 메모리</button>
+                <button type="button" class="seg-btn is-selected" data-ramgen="ddr5">DDR5 메모리</button>
+              </div>
+            </div>
+            <div class="field-block">
+              <span class="field-label">장착 개수 (채널 구성)</span>
+              <div class="seg-group" id="ramCountSeg" role="group">
+                <button type="button" class="seg-btn" data-ramcnt="1">1장 (싱글 채널)</button>
+                <button type="button" class="seg-btn is-selected" data-ramcnt="2">2장 세트 (듀얼 채널 권장)</button>
+                <button type="button" class="seg-btn" data-ramcnt="4">4장 풀뱅크 (고용량)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-pane" aria-live="polite">
+            <h3 class="sub-title">소켓 · 메모리 호환 판정</h3>
+            <div class="verdict-banner" id="ramSocketVerdict"></div>
+            <ul class="plain-list" id="ramSocketDetails"></ul>
+            <div class="guide-links-block">
+              <h3 class="sub-title">관련 상세 체크 가이드</h3>
+              <ul class="guide-link-list">
+                <li><a href="https://blog.naver.com/shyy7338/224507950669" target="_blank" rel="noopener">DDR4 DDR5 차이, 슬롯 홈부터 체감 차이까지 정리</a></li>
+                <li><a href="https://blog.naver.com/shyy7338/224503069717" target="_blank" rel="noopener">CPU 소켓 종류, LGA1700·1851과 AM4·AM5 호환 한눈에</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>제시된 사양과 전력 수치는 제조사 공식 사양과 일반 기준을 바탕으로 한 참고치입니다. 실제 부품 주문 전 케이스, 메인보드 QVL, 파워 상세 페이지를 함께 확인하세요.</p>
+      <p><a href="https://blog.naver.com/shyy7338" target="_blank" rel="noopener">꿀템노트 네이버 블로그 바로가기</a></p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
