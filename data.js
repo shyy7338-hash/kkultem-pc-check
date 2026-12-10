@@ -203,7 +203,7 @@ window.KKULTEM_DATA = {
         high: { cpu: 4, gpu: 0, ram: 32, ssd: 3, budget: "210~290만 원대" }
       },
       bottleneck: "맥미니 M4는 16GB가 기본 시작점이며 구매 후 메모리 증설이 불가해 영상·AI 병행 시 24~32GB 옵션과 USB4 외장 SSD 확장을 권장합니다.",
-      guides: ["39", "37", "34"]
+      guides: ["39", "28", "37", "34"]
     }
   ],
   customCategoryMap: {
@@ -241,17 +241,21 @@ window.KKULTEM_DATA = {
   blogGuides: {
     "9": { title: "SSD 확장 카드 고르는 법, M.2 NVMe 호환과 PCIe 슬롯 확인", url: "https://blog.naver.com/shyy7338/224482646773" },
     "23": { title: "유전원 USB 허브 고르는 법, 포트 전력과 케이블 길이 재기", url: "https://blog.naver.com/shyy7338/224496458595" },
+    "28": { title: "맥미니 외장 SSD, 256GB로 버틸 때 속도 반토막 안 나는 기준", url: "https://blog.naver.com/shyy7338/224510898990" },
     "30": { title: "그래픽카드 보조전원, 8핀 Y자 케이블과 12V-2x6 차이 정리", url: "https://blog.naver.com/shyy7338/224503066841" },
     "31": { title: "CPU 소켓 종류, LGA1700·1851과 AM4·AM5 호환 한눈에", url: "https://blog.naver.com/shyy7338/224503069717" },
     "33": { title: "그래픽카드 크기, 길이·두께·옆판 여유까지 케이스 호환 체크", url: "https://blog.naver.com/shyy7338/224503080603" },
     "34": { title: "미니 PC 살 때 사무용과 로컬 AI 작업용 사양 기준이 다른 점", url: "https://blog.naver.com/shyy7338/224503083579" },
-    "35": { title: "파워 용량 계산, 750W·850W ATX 3.1 어느 쪽이 적당할까", url: "https://blog.naver.com/shyy7338/224503072473" },
+    "35": { title: "파워 용량 계산, 750W·850W ATX 3.1 어느 쪽이 적당할까", url: "https://blog.naver.com/shyy7338/224510120781" },
     "36": { title: "DDR4 DDR5 차이, 슬롯 홈부터 체감 차이까지 정리", url: "https://blog.naver.com/shyy7338/224507950669" },
     "37": { title: "외장 SSD 속도 안 나올 때, 병목 구간 3곳 피하기", url: "https://blog.naver.com/shyy7338/224507952046" },
-    "39": { title: "맥미니 허브, M4 전용 독과 썬더볼트 허브 뭐가 다를까", url: "https://blog.naver.com/shyy7338/224507953206" },
+    "39": { title: "맥미니 허브, M4 전용 독과 썬더볼트 허브 뭐가 다를까", url: "https://blog.naver.com/shyy7338/224510123693" },
     "40": { title: "메인보드 규격, ATX·mATX·ITX 크기와 케이스 호환 기준", url: "https://blog.naver.com/shyy7338/224509929693" },
     "41": { title: "HDMI DP 차이, 4K 고주사율·지싱크 모니터 연결 기준", url: "https://blog.naver.com/shyy7338/224509933085" },
-    "42": { title: "NVMe 외장케이스 vs 완제품 외장 SSD, 어떤 쪽이 실속 있을까", url: "https://blog.naver.com/shyy7338/224509936403" }
+    "42": { title: "NVMe 외장케이스 vs 완제품 외장 SSD, 어떤 쪽이 실속 있을까", url: "https://blog.naver.com/shyy7338/224509936403" },
+    "45": { title: "공랭 수랭 차이, 케이스 호환과 CPU 발열별 선택 기준", url: "https://blog.naver.com/shyy7338/224510126784" },
+    "46": { title: "DDR5 램 추천, 6000 CL30·CL36 차이와 호환 체크 3가지", url: "https://blog.naver.com/shyy7338/224510132634" },
+    "47": { title: "파워 모듈러 일반 차이, 교체할 때 기존 케이블은?", url: "https://blog.naver.com/shyy7338/224510208999" }
   },
   cshop: {
     homeUrl: "https://cshop.naver.com/kkultemnote",
@@ -330,6 +334,30 @@ window.KKULTEM_DATA = {
       name: "카멜마운트 MSS1H 싱글 고중량 모니터 거치대 모니터암",
       reason: "무거운 대형 모니터 시야 높이를 맞추고 좁은 책상 바닥 공간을 넓히는 암",
       url: "https://cshop.naver.com/kkultemnote/products"
+    },
+    {
+      id: "micronix_750w",
+      name: "마이크로닉스 Classic II 750W 80PLUS 골드 풀모듈러 ATX 3.1",
+      reason: "RTX 4070·5070급 주력 게이밍·작업 PC에 알맞은 750W 정격 풀모듈러",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "belkin_tb4_5in1",
+      name: "벨킨 5in1 썬더볼트4 독 USB-C 멀티허브 INC013qc",
+      reason: "썬더볼트4 40Gbps 포트 확장 · 맥미니·노트북 고속 주변기기 동시 연결",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "corsair_ddr5_cl36_white",
+      name: "커세어 DDR5-6000 CL36 VENGEANCE 화이트 32GB (16GB×2장 세트)",
+      reason: "화이트 데스크톱 빌드에 맞춘 6000MT/s 듀얼 채널 표준 메모리",
+      url: "https://cshop.naver.com/kkultemnote"
+    },
+    {
+      id: "corsair_ddr5_cl30",
+      name: "커세어 DDR5-6000 CL30 VENGEANCE 32GB (16GB×2장 세트)",
+      reason: "AM5 고주사율 게임·작업 응답성을 챙긴 저지연 CL30 2장 세트",
+      url: "https://cshop.naver.com/kkultemnote"
     }
   ],
   cpuPresets: [

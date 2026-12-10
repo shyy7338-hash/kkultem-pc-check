@@ -413,20 +413,24 @@
 
     if (onlyMacMini) {
       shopTitle = "맥미니 셋업·외장 스토리지 추천 조합";
-      shopItems = ["quokkasee_dock", "satechi_hub", "acasis_tb4"];
+      shopItems = ["quokkasee_dock", "belkin_tb4_5in1", "acasis_tb4"];
       shopCta = "크리에이터샵 맥미니·호환 컬렉션 보기";
     } else if (recWatt >= 900 || gpuObj.level >= 4) {
       shopTitle = "고전력·대형 작업 구성 추천 부품 (ATX 3.1 · 1000W)";
-      shopItems = ["nzxt_1000w", "corsair_ddr5", "samsung_990pro"];
+      shopItems = ["nzxt_1000w", "corsair_ddr5_cl30", "samsung_990pro"];
       shopCta = "크리에이터샵 조립PC 업그레이드 컬렉션 보기";
-    } else if (recWatt >= 750 || gpuObj.pcie5) {
-      shopTitle = "권장 사양에 맞춘 파워·메모리·SSD 추천";
+    } else if (recWatt >= 800) {
+      shopTitle = "권장 850W 파워·메모리·SSD 추천";
       shopItems = ["micronix_850w", "corsair_ddr5", "samsung_990pro"];
       shopCta = "크리에이터샵에서 850W·업그레이드템 보기";
+    } else if (recWatt >= 650 || gpuObj.pcie5) {
+      shopTitle = "권장 750W~850W 파워·메모리 추천";
+      shopItems = ["micronix_750w", "micronix_850w", "corsair_ddr5"];
+      shopCta = "크리에이터샵에서 추천 파워·램 보기";
     } else {
       shopTitle = "메모리·모니터 연결·거치 추천템";
       shopItems = ["corsair_ddr5", "artmu_dp14", "camel_mss1h"];
-      shopCta = "크리에이터샵 12개 추천 상품 전체 보기";
+      shopCta = "크리에이터샵 16개 추천 상품 전체 보기";
       shopHref = DATA.cshop.productsUrl;
     }
 
@@ -579,14 +583,17 @@
     let powerShopItems = ["micronix_850w", "nzxt_1000w"];
     let powerShopTitle = "산출된 " + rec + "W 기준 여유 있는 ATX 3.1 풀모듈러 파워";
     if (gpuW === 0) {
-      powerShopItems = ["quokkasee_dock", "ugreen_cm767", "camel_mss1h"];
+      powerShopItems = ["quokkasee_dock", "belkin_tb4_5in1", "ugreen_cm767"];
       powerShopTitle = "미니PC·내장 그래픽 책상 구성 추천템";
     } else if (rec > 1000) {
-      powerShopItems = ["nzxt_1000w", "corsair_ddr5", "samsung_990pro"];
+      powerShopItems = ["nzxt_1000w", "corsair_ddr5_cl30", "samsung_990pro"];
       powerShopTitle = "고전력(1000W~1200W급) ATX 3.1 파워 · 핵심 부품 추천";
     } else if (rec >= 900) {
-      powerShopItems = ["nzxt_1000w", "corsair_ddr5"];
+      powerShopItems = ["nzxt_1000w", "corsair_ddr5_cl30"];
       powerShopTitle = "산출된 1000W 기준 ATX 3.1 풀모듈러 파워 추천";
+    } else if (rec <= 750) {
+      powerShopItems = ["micronix_750w", "micronix_850w"];
+      powerShopTitle = "산출된 " + rec + "W 기준 750W~850W ATX 3.1 풀모듈러 파워";
     }
 
     renderShopBlock({
@@ -762,10 +769,10 @@
     let ssdItems = ["ugreen_cm767", "samsung_t7_1tb", "acasis_tb4"];
     let ssdTitle = "현재 연결 규격에 맞춘 외장 SSD · 인클로저";
     if (port === "mac_usb4" && ssd === "usb4") {
-      ssdItems = ["acasis_tb4", "quokkasee_dock", "samsung_t7_1tb"];
-      ssdTitle = "맥 40Gbps 풀스피드 · 일체형 도킹 추천 조합";
+      ssdItems = ["acasis_tb4", "belkin_tb4_5in1", "quokkasee_dock"];
+      ssdTitle = "맥 40Gbps 풀스피드 · 썬더볼트4 도킹 추천 조합";
     } else if (port === "mac_usb4") {
-      ssdItems = ["quokkasee_dock", "satechi_hub", "acasis_tb4"];
+      ssdItems = ["quokkasee_dock", "satechi_hub", "belkin_tb4_5in1"];
       ssdTitle = "맥미니 M4 책상 확장 · 병목 없는 외장 스토리지";
     } else if (ssd === "gen2x2") {
       ssdItems = ["samsung_t9_2tb", "acasis_tb4", "samsung_t7_1tb"];
@@ -836,14 +843,14 @@
     });
 
     const ramItems = reqGen === "ddr5"
-      ? ["corsair_ddr5", "samsung_990pro", "micronix_850w"]
+      ? ["corsair_ddr5", "corsair_ddr5_cl30", "corsair_ddr5_cl36_white"]
       : ["samsung_990pro", "micronix_850w", "ugreen_cm767"];
     renderShopBlock({
       listId: "ramShopList",
       titleId: "ramShopTitle",
       linkId: "ramShopLink",
       disclosureId: "ramShopDisclosure",
-      title: reqGen === "ddr5" ? "DDR5 호환 2장 듀얼 채널 · NVMe SSD 추천" : "기존 DDR4 보드 업그레이드 · 스토리지 추천템",
+      title: reqGen === "ddr5" ? "DDR5-6000 2장 듀얼 채널 (CL36·CL30·화이트) 추천" : "기존 DDR4 보드 업그레이드 · 스토리지 추천템",
       itemIds: ramItems,
       ctaText: "크리에이터샵에서 PC 업그레이드템 보기",
       ctaHref: reqGen === "ddr5" ? DATA.cshop.homeUrl : DATA.cshop.productsUrl
