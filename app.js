@@ -444,6 +444,21 @@
       ctaText: shopCta,
       ctaHref: shopHref
     });
+
+    const buildCfg = {
+      onlyMacMini,
+      cpuIdx,
+      gpuIdx,
+      ramGb,
+      ssdIdx,
+      recWatt,
+      pcie5: gpuObj.pcie5
+    };
+    if (window.KKULTEM_3D && typeof window.KKULTEM_3D.updateBuild === "function") {
+      window.KKULTEM_3D.updateBuild(buildCfg);
+    } else {
+      window.__KKULTEM_PENDING_3D__ = buildCfg;
+    }
   }
 
   function initSpecTab() {
@@ -480,6 +495,21 @@
       state.tier = v;
       updateSpecView();
     });
+
+    bindSeg("#stage3dModeSeg", "viewmode", (mode) => {
+      if (window.KKULTEM_3D && typeof window.KKULTEM_3D.setViewMode === "function") {
+        window.KKULTEM_3D.setViewMode(mode);
+      }
+    });
+    if (el("stage3dReplayBtn")) {
+      el("stage3dReplayBtn").addEventListener("click", () => {
+        syncSeg("#stage3dModeSeg", "viewmode", "assemble");
+        if (window.KKULTEM_3D) {
+          window.KKULTEM_3D.setViewMode("assemble");
+          window.KKULTEM_3D.replay();
+        }
+      });
+    }
 
     el("sendToPowerBtn").addEventListener("click", () => {
       el("cpuWattInput").value = state.lastCalc.cpuWatts;

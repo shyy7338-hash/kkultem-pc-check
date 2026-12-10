@@ -102,6 +102,24 @@
             </div>
           </div>
 
+          <div class="stage-3d-wrap" id="stage3dWrap">
+            <div class="stage-3d-head">
+              <h3 class="sub-title" id="stage3dHeading">선택 사양 기반 조립PC 3D 실시간 조립</h3>
+              <div class="stage-3d-controls">
+                <div class="seg-group" id="stage3dModeSeg" role="group" aria-label="3D 보기 방식">
+                  <button type="button" class="seg-btn is-selected" data-viewmode="assemble">조립 보기</button>
+                  <button type="button" class="seg-btn" data-viewmode="explode">분해 보기</button>
+                </div>
+                <button type="button" class="text-action" id="stage3dReplayBtn">다시 조립</button>
+              </div>
+            </div>
+            <div class="stage-3d-viewport" id="stage3dViewport">
+              <canvas id="stage3dCanvas" aria-label="선택한 PC 또는 맥미니의 3D 실시간 조립 모델"></canvas>
+            </div>
+            <div class="stage-3d-steps" id="stage3dSteps" role="group" aria-label="조립 부품 단계"></div>
+            <p class="helper-text">화면을 드래그하면 360도 회전하고, 위 부품 이름을 누르면 해당 위치로 시점이 이동합니다.</p>
+          </div>
+
           <table class="spec-table">
             <thead>
               <tr>
@@ -452,5 +470,6 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="viewer3d.js"></script>
 </body>
 </html>
