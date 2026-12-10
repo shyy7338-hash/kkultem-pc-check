@@ -114,10 +114,10 @@
               </div>
             </div>
             <div class="stage-3d-viewport" id="stage3dViewport">
-              <canvas id="stage3dCanvas" aria-label="선택한 PC 또는 맥미니의 3D 실시간 조립 모델"></canvas>
+              <div class="stage-3d-rig is-pc" id="stage3dRig" role="img" aria-label="선택한 PC 또는 맥미니의 실사 부품 3D 조립 뷰어"></div>
             </div>
             <div class="stage-3d-steps" id="stage3dSteps" role="group" aria-label="조립 부품 단계"></div>
-            <p class="helper-text">화면을 드래그하면 360도 회전하고, 위 부품 이름을 누르면 해당 위치로 시점이 이동합니다.</p>
+            <p class="helper-text">화면을 드래그하면 입체 각도를 조절할 수 있고, 위 부품 이름을 누르면 해당 장착 위치를 강조합니다.</p>
           </div>
 
           <table class="spec-table">
@@ -470,6 +470,6 @@
 
   <script src="data.js"></script>
   <script src="app.js"></script>
-  <script type="module" src="viewer3d.js"></script>
+  <script src="viewer3d.js"></script>
 </body>
 </html>
