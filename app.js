@@ -479,7 +479,32 @@
       state.selectedIds.clear();
       el("customQueryInput").value = "";
       parseNaturalInput("");
+      syncSeg("#quickPresetBar", "preset", "");
       syncWorkloadCheckboxes();
+      updateSpecView();
+    });
+
+    const QUICK_PRESETS = {
+      unreal4k: { ids: ["unreal", "video_4k"], scale: "uhd", load: "144", tier: "high" },
+      macmini: { ids: ["mac_mini"], scale: "qhd", load: "60", tier: "rec" },
+      ow144: { ids: ["fps_esports"], scale: "fhd", load: "144", tier: "rec" },
+      localai: { ids: ["llm_ai"], scale: "qhd", load: "60", tier: "rec" }
+    };
+
+    bindSeg("#quickPresetBar", "preset", (key) => {
+      const p = QUICK_PRESETS[key];
+      if (!p) return;
+      state.selectedIds = new Set(p.ids);
+      state.scale = p.scale;
+      state.load = p.load;
+      state.tier = p.tier;
+      el("customQueryInput").value = "";
+      parseNaturalInput("");
+      syncWorkloadCheckboxes();
+      syncSeg("#scaleSeg", "scale", p.scale);
+      syncSeg("#loadSeg", "load", p.load);
+      syncSeg("#tierSeg", "tier", p.tier);
+      syncSeg("#quickPresetBar", "preset", key);
       updateSpecView();
     });
 

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shyy7338-hash.github.io/kkultem-pc-check/sitemap.xml

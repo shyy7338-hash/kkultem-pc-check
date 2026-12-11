@@ -292,6 +292,10 @@ a:hover {
   text-decoration: underline;
 }
 
+.preset-seg .seg-btn {
+  font-size: var(--text-sm);
+}
+
 /* 작업·게임 체크박스 목록: 버튼 벽 대신 정돈된 2열 체크 리스트 */
 .workload-grid {
   display: grid;
@@ -1106,6 +1110,19 @@ a:hover {
   .stage-3d-controls {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .preset-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .preset-seg .seg-btn:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .preset-seg .seg-btn:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
   }
 }
 
