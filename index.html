@@ -464,7 +464,44 @@
       <div class="compat-view" id="compat-ram-socket" hidden>
         <div class="split-layout">
           <div class="control-pane">
-            <h3>메인보드 플랫폼과 메모리·쿨러 구성을 확인하세요</h3>
+            <h3>램을 추가할 기기를 선택하세요</h3>
+            <div class="field-block">
+              <div id="deviceSeg" class="seg-group" role="group" aria-label="기기 종류">
+                <button type="button" class="seg-btn" data-device="laptop">노트북</button>
+                <button type="button" class="seg-btn is-selected" data-device="desktop">데스크톱</button>
+              </div>
+            </div>
+            <div id="notebookFields" hidden>
+              <div class="field-block">
+                <label class="field-label" for="notebookType">제조사 설명서의 확장 방식</label>
+                <select class="select-input" id="notebookType">
+                  <option value="unknown">모델별 사양을 아직 모름</option>
+                  <option value="soldered">온보드 전용 · 확장 슬롯 없음</option>
+                  <option value="ddr4">DDR4 SO-DIMM 슬롯 있음</option>
+                  <option value="ddr5">DDR5 SO-DIMM 슬롯 있음</option>
+                  <option value="other">CAMM2 등 다른 규격</option>
+                </select>
+              </div>
+              <div id="sodimmFields" hidden>
+                <div class="field-block">
+                  <label class="field-label" for="notebookSlots">슬롯 상태</label>
+                  <select id="notebookSlots" class="select-input">
+                    <option value="unknown">빈 슬롯 확인 전</option>
+                    <option value="empty">빈 슬롯 있음</option>
+                    <option value="full">모두 사용 중</option>
+                  </select>
+                </div>
+                <div class="field-block">
+                  <label for="notebookRam" class="field-label">확인할 노트북용 메모리 한 장</label>
+                  <select id="notebookRam" class="select-input">
+                    <option value="8">8GB</option><option value="16" selected>16GB</option>
+                    <option value="32">32GB</option>
+                  </select>
+                </div>
+              </div>
+              <a href="https://www.kingston.com/unitedkingdom/en/blog/gaming/how-to-upgrade-laptop-ram" target="_blank" rel="noopener">Kingston 노트북 메모리 안내 ↗</a>
+            </div>
+            <div id="desktopFields">
             <div class="field-block">
               <label for="boardPlatformSelect" class="field-label">CPU · 메인보드 소켓 플랫폼</label>
               <select id="boardPlatformSelect" class="select-input">
@@ -490,12 +527,14 @@
                 <button type="button" class="seg-btn" data-ramcnt="4">4장 풀뱅크 (고용량)</button>
               </div>
             </div>
+            </div>
           </div>
 
           <div class="result-pane" aria-live="polite">
-            <h3 class="sub-title">소켓 · 메모리 호환 판정</h3>
+            <h3 class="sub-title">메모리 호환 판정</h3>
             <div class="verdict-banner" id="ramSocketVerdict"></div>
             <ul class="plain-list" id="ramSocketDetails"></ul>
+            <div id="ramCompare"></div>
             <div class="shop-rec-block" id="ramShopBlock">
               <h3 class="sub-title" id="ramShopTitle">호환 플랫폼 기준 업그레이드 추천템</h3>
               <ul class="shop-rec-list" id="ramShopList"></ul>

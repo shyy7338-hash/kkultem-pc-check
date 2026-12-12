@@ -46,6 +46,7 @@
     powerMargin: 1.4,
     compatMode: "gpu-case",
     gpuCable: "12v",
+    device:"desktop",
     ramGen: "ddr5",
     ramCount: 2
   };
@@ -597,6 +598,8 @@
     updateSsdSpeed();
 
     // 3-3 DDR4·DDR5 소켓 호환
+    bindSeg("#deviceSeg","device",v=>{state.device=v;updateRamSocket()})
+    for(const id of ["notebookType","notebookSlots","notebookRam"])el(id).addEventListener("change",updateRamSocket)
     el("boardPlatformSelect").addEventListener("change", updateRamSocket);
     bindSeg("#ramGenSeg", "ramgen", (v) => {
       state.ramGen = v;
@@ -717,6 +720,34 @@
   }
 
   function updateRamSocket() {
+    const pc=state.device==="desktop",laptop=state.device==="laptop"
+    el("desktopFields").hidden=!pc
+    el("notebookFields").hidden=!laptop
+    el("ramCompare").replaceChildren()
+    if(!pc){
+      el("ramShopBlock").hidden=true
+      const type=el("notebookType").value,slots=el("notebookSlots").value
+      const sodimm=["ddr4","ddr5"].includes(type)
+      el("sodimmFields").hidden=!sodimm
+      const banner=el("ramSocketVerdict")
+      banner.className="verdict-banner verdict-warn"
+      let title="노트북과 데스크톱 중 기기를 먼저 선택하세요."
+      let note="정확한 모델명의 제조사 사양표에서 슬롯 종류와 최대 용량을 확인하세요."
+      if(laptop){
+        if(type==="soldered"){title="확장 슬롯이 없다면 램 구매 보류";note="온보드 메모리만 있는 모델에는 SO-DIMM을 꽂을 수 없습니다."}
+        else if(type==="other"){title="전용 모듈 규격 확인 필요";note="SO-DIMM을 주문하기 전에 제조사가 지정한 모듈과 부품 번호를 확인하세요."}
+        else if(!sodimm)title="제품명 끝의 세부 모델 번호까지 확인하세요."
+        else{
+          const query=type.toUpperCase()+" SO-DIMM "+el("notebookRam").value+"GB"
+          title=slots==="empty"?"빈 슬롯에 추가 검토":slots==="full"?"빈 슬롯 없음 · 기존 모듈 교체 검토":"빈 슬롯부터 확인하세요."
+          note=query+" 한 장을 검토할 때는 슬롯당 한도와 온보드 포함 최대 용량, 지원 속도를 확인하세요."
+          if(slots!=="unknown")el("ramCompare").append("선택 규격 비제휴 가격 검색",compare(query))
+        }
+      }
+      banner.textContent=title
+      el("ramSocketDetails").replaceChildren(...[note,"데스크톱용 DIMM과 노트북용 SO-DIMM은 크기와 단자 규격이 다릅니다."].map(s=>{const li=document.createElement("li");li.textContent=s;return li}))
+      return
+    }
     const plat = el("boardPlatformSelect").value;
     const reqGen = {
       am4: "ddr4",
@@ -812,6 +843,10 @@
     const mode = params.get("mode");
     if (mode && ["gpu-case", "ssd-speed", "ram-socket"].includes(mode)) {
       state.compatMode = mode;
+      if(mode==="ram-socket"){
+        state.device=["laptop","desktop"].includes(params.get("device"))?params.get("device"):""
+        syncSeg("#deviceSeg","device",state.device);updateRamSocket()
+      }
       syncSeg("#compatModeSeg", "compat", mode);
       document.querySelectorAll(".compat-view").forEach((v) => {
         const active = v.id === "compat-" + mode;
