@@ -2,6 +2,35 @@
   "use strict";
 
   const DATA = window.KKULTEM_DATA;
+  // 공개 통계에서 확인한 글만 연결합니다. 예약 원고는 공개 확인 뒤 추가합니다.
+  const livePosts = new Set(["224482646773", "224496455546", "224496457034", "224498796318", "224496458595", "224498800136", "224498804026", "224499770875", "224510898990", "224510089565"]);
+  const unavailable = new Set(["corsair_ddr5_cl30"]);
+  function showGuides(list, choices, fallback) {
+    list.replaceChildren();
+    const seen = new Set();
+    for (const guide of [...choices, ...fallback]) {
+      if (!guide || seen.has(guide.url) || !livePosts.has(guide.url.split("/").pop())) continue;
+      const li = document.createElement("li");
+      const link = document.createElement("a");
+      link.href = guide.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = guide.title;
+      li.appendChild(link);
+      list.appendChild(li);
+      seen.add(guide.url);
+      if (seen.size >= 4) break;
+    }
+  }
+
+  function refreshStaticGuides() {
+    const guides = Object.values(DATA.blogGuides);
+    for (const list of document.querySelectorAll(".guide-link-list[data-upcoming]")) {
+      const planned = list.dataset.upcoming.split(",").map(id => guides.find(g => g.url.endsWith("/" + id)));
+      const fallback = [...list.querySelectorAll("a")].map(a => ({ title: a.textContent, url: a.href }));
+      showGuides(list, planned, fallback);
+    }
+  }
 
   const state = {
     activeTab: "spec",
@@ -42,7 +71,8 @@
     }
 
     list.innerHTML = "";
-    itemIds.forEach((id) => {
+    const ids = itemIds.map(id => unavailable.has(id) ? "corsair_ddr5_cl36_white" : id);
+    [...new Set(ids)].filter(id => !unavailable.has(id)).forEach((id) => {
       const item = cshopById(id);
       if (!item) return;
       const li = document.createElement("li");
@@ -67,7 +97,7 @@
 
       const ctaEl = document.createElement("span");
       ctaEl.className = "shop-rec-cta";
-      ctaEl.textContent = "샵에서 보기";
+      ctaEl.textContent = "컬렉션 보기";
 
       meta.appendChild(nameEl);
       meta.appendChild(reasonEl);
@@ -80,6 +110,8 @@
 
   function setActiveNav(tabName) {
     state.activeTab = tabName;
+    el("shortcuts").hidden=tabName!=="spec";
+    document.querySelector(".masthead").hidden=tabName!=="spec";
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       const active = btn.dataset.tab === tabName;
       btn.classList.toggle("is-active", active);
@@ -114,12 +146,15 @@
       input.value = item.id;
       input.checked = checked;
       input.addEventListener("change", () => {
+        syncSeg("#quickPresetBar","preset","")
+        if(input.checked && item.id==="mac_mini"){state.selectedIds.clear();el("customQueryInput").value="";state.customRaw="";state.customUnmatchedTokens=[];el("customFallbackBox").hidden=true}
+        if(input.checked && item.id!=="mac_mini")state.selectedIds.delete("mac_mini")
         if (input.checked) {
           state.selectedIds.add(item.id);
         } else {
           state.selectedIds.delete(item.id);
         }
-        label.classList.toggle("is-checked", input.checked);
+        syncWorkloadCheckboxes();
         updateSpecView();
       });
       const span = document.createElement("span");
@@ -142,90 +177,51 @@
   }
 
   function parseNaturalInput(raw) {
-    state.customRaw = raw;
-    const text = raw.trim().toLowerCase();
-    state.customMatchedLabels = [];
-    state.customUnmatchedTokens = [];
-
-    if (!text) {
-      el("customFallbackBox").hidden = true;
-      el("queryMatchNote").textContent = "쉼표나 띄어쓰기로 여러 개를 함께 적으면 관련 항목이 자동 반영됩니다.";
-      updateSpecView();
-      return;
+    const s=raw.toLowerCase().trim().replace(/로컬\s+ai/g,"로컬ai").replace(/맥\s+미니|mac mini/g,"맥미니").replace(/영상\s+편집/g,"영상편집")
+    if(s||state.customRaw){state.selectedIds.clear();syncSeg("#quickPresetBar","preset","")}
+    state.customRaw=raw
+    state.customUnmatchedTokens=[]
+    if(/4k|uhd|2160/.test(s))state.scale="uhd"
+    else if(/qhd|1440/.test(s))state.scale="qhd"
+    else if(/fhd|1080/.test(s))state.scale="fhd"
+    if(/240hz|360hz/.test(s))state.load="240"
+    else if(/144hz|165hz/.test(s))state.load="144"
+    else if(/60hz/.test(s))state.load="60"
+    syncSeg("#scaleSeg","scale",state.scale);syncSeg("#loadSeg","load",state.load)
+    const routes=[
+      [/amperite|암페라이트/,"amp","amperite"],[/3060/,"amp","q3060"],
+      [/8700g|780m/,"apu","vkAPU"],[/tensorrt/,"rtx","trt"],[/gaia/,"halo","gaia"],
+      [/lm\s*studio/,"rtx","studio"],[/ik_llama/,"cpu","ik"],[/vulkan/,"amd","vulkan"],
+      [/basalt|바살트|바잘트/,"rtx","basalt"],[/geode/,"rtx","geode"],
+      [/fastflowlm|\bflm\b|npu/,"halo","flm"],[/lemonade|라이젠\s*ai|ryzen\s*ai|8060s/,"halo","lemon"],
+      [/radeon|라데온|rocm|9070/,"amd","hip"],[/mlx/,"mac","mlx"],
+      [/vllm/,"rtx","vllm"],[/sglang/,"rtx","sg"],[/ktransformers/,"rtx","kt"],
+      [/ollama|올라마/,"rtx","ollama"],[/qwen4|큐웬4/,"rtx","compact"],
+      [/strata|스트라타|qwen3.8|5070\s*ti/,"lab","tested"],
+      [/llama\.cpp|라이젠|ryzen/,"cpu","cpu"]
+    ]
+    const route=routes.find(r=>r[0].test(s))
+    if(route){LocalModels.pick(route[1],route[2]);state.selectedIds.add("llm_ai")}
+    for(const token of s.split(/[,/+\s]+/)){
+      if(token.length<2||/^(작업|게임|사양|컴퓨터|피씨|pc|조립|하기|할때|로컬|4k|uhd|qhd|fhd|\d+hz|\d+gb|\d+b|rtx|ti|ai엔진|엔진|cpu|gpu|max|맥|\d+)$/.test(token))continue
+      if(route&&(/^(ai|맥미니|mac|studio|lm|llm|max|로컬ai|메모리|라이젠|ryzen|qwen.*|큐웬.*|radeon|라데온)$/i.test(token)||routes.some(r=>r[0].test(token))))continue
+      const hit=DATA.workloads.find(w=>w.aliases.some(t=>t===token||t.length>1&&/[가-힣]/.test(t)&&token.includes(t)))
+      if(hit)state.selectedIds.add(hit.id)
+      else if(!routes.some(r=>r[0].test(token))&&!/^qwen|^큐웬/.test(token))state.customUnmatchedTokens.push(token)
     }
-
-    // 해상도·주사율 힌트 자동 인식
-    if (/(4k|uhd|2160)/.test(text)) {
-      state.scale = "uhd";
-      syncSeg("#scaleSeg", "scale", "uhd");
-    } else if (/(qhd|1440)/.test(text)) {
-      state.scale = "qhd";
-      syncSeg("#scaleSeg", "scale", "qhd");
-    }
-    if (/(240hz|360hz|풀로드)/.test(text)) {
-      state.load = "240";
-      syncSeg("#loadSeg", "load", "240");
-    } else if (/(144hz|165hz|고주사율)/.test(text)) {
-      state.load = "144";
-      syncSeg("#loadSeg", "load", "144");
-    }
-
-    const tokens = text
-      .split(/[,/+]+|\s+/)
-      .map((t) => t.trim())
-      .filter((t) => t.length >= 2);
-
-    const newlyMatched = [];
-    tokens.forEach((token) => {
-      let matchedAny = false;
-      DATA.workloads.forEach((w) => {
-        const hit = w.aliases.some((alias) => token.includes(alias) || alias.includes(token) && token.length >= 2);
-        if (hit) {
-          matchedAny = true;
-          state.selectedIds.add(w.id);
-          if (!newlyMatched.includes(w.label)) newlyMatched.push(w.label);
-        }
-      });
-      if (!matchedAny && !/^(작업|게임|사양|컴퓨터|피씨|pc|조립|하기|할때|할|등|4k|qhd|fhd|144hz|240hz|로컬)$/.test(token)) {
-        state.customUnmatchedTokens.push(token);
-      }
-    });
-
-    // 전체 문장 단위로 2어절 동의어(예: 로컬 ai) 추가 확인
-    DATA.workloads.forEach((w) => {
-      if (w.aliases.some((alias) => text.includes(alias))) {
-        state.selectedIds.add(w.id);
-        if (!newlyMatched.includes(w.label)) newlyMatched.push(w.label);
-      }
-    });
-
-    state.customMatchedLabels = newlyMatched;
-    syncWorkloadCheckboxes();
-
-    if (state.customUnmatchedTokens.length > 0) {
-      el("customFallbackBox").hidden = false;
-      el("customUnknownLabel").textContent = state.customUnmatchedTokens.join(", ");
-    } else {
-      el("customFallbackBox").hidden = true;
-    }
-
-    const parts = [];
-    if (newlyMatched.length > 0) {
-      parts.push("자동 선택됨: " + newlyMatched.join(", "));
-    }
-    if (state.customUnmatchedTokens.length > 0) {
-      parts.push("목록 외 항목(" + state.customUnmatchedTokens.join(", ") + ")은 아래 성격 설정으로 함께 계산합니다.");
-    }
-    el("queryMatchNote").textContent = parts.length > 0
-      ? parts.join(" · ")
-      : "쉼표나 띄어쓰기로 여러 개를 함께 적으면 관련 항목이 자동 반영됩니다.";
-
-    updateSpecView();
+    if(state.selectedIds.has("llm_ai")&&/맥미니|mac/.test(s))LocalModels.pick("mac","mlx")
+    if(state.selectedIds.size>1)state.selectedIds.delete("mac_mini")
+    el("customFallbackBox").hidden=!state.customUnmatchedTokens.length
+    el("customUnknownLabel").textContent=state.customUnmatchedTokens.join(", ")
+    syncWorkloadCheckboxes()
+    el("queryMatchNote").textContent=s?"입력한 이름을 기준으로 다시 선택했습니다. 아래에서 항목을 조정하세요.":"쉼표나 띄어쓰기로 여러 개를 함께 적을 수 있습니다."
+    updateSpecView()
   }
 
   function syncSeg(selector, dataKey, value) {
     document.querySelectorAll(selector + " .seg-btn").forEach((btn) => {
       btn.classList.toggle("is-selected", btn.dataset[dataKey] === String(value));
+      btn.setAttribute("aria-pressed", String(btn.classList.contains("is-selected")));
     });
   }
 
@@ -239,132 +235,90 @@
     });
   }
 
-  function roundUpWatt(w) {
-    const steps = [500, 600, 650, 750, 850, 1000, 1200];
-    return steps.find((s) => s >= w) || 1200;
+  function capacity(total,margin,minW){
+    const target=Math.max(minW,Math.ceil(total*Math.round(margin*10)/10))
+    return [500,550,600,650,750,850,1000,1200,1300,1500,1600].find(n=>n>=target)||Math.ceil(target/100)*100
+  }
+  function compare(query){
+    const line=document.createElement("div")
+    line.className="prices"
+    for(const [name,base] of [["다나와","https://search.danawa.com/dsearch.php?query="],["에누리","https://price.enuri.com/search?keyword="]]){
+      const a=document.createElement("a")
+      a.href=base+encodeURIComponent(query);a.target="_blank";a.rel="noopener noreferrer"
+      a.textContent=name+" ↗";a.setAttribute("aria-label",query+" "+name+" 가격 비교 새 창")
+      line.append(a)
+    }
+    return line
+  }
+  function updateSpecView(){
+    const tier=state.tier
+    const selected=DATA.workloads.filter(w=>state.selectedIds.has(w.id))
+    const ai=state.selectedIds.has("llm_ai")?LocalModels.select(tier):null
+    const notes=[],guideIds=new Set(),names=[]
+    const specs=[]
+    let games=false
+    for(const w of selected){
+      names.push(w.label.split(" (")[0])
+      if(w.id!=="llm_ai")specs.push(w.tiers[tier])
+      if(["esports","aaa"].includes(w.category))games=true
+      notes.push(w.bottleneck);w.guides.forEach(id=>guideIds.add(id))
+    }
+    if(state.customUnmatchedTokens.length){
+      const other=DATA.customCategoryMap[state.customCategory]
+      names.push(state.customUnmatchedTokens.join(", "))
+      notes.push("목록 외 작업은 고른 분야의 예시를 반영합니다. 프로그램별 사양은 별도로 확인하세요.")
+      specs.push(other[tier]);games ||= ["aaa","esports"].includes(state.customCategory)
+    }
+    const max=field=>Math.max(0,...specs.map(s=>s[field]))
+    let cpu=Math.max(1,max("cpu")),gpu=max("gpu"),ram=Math.max(16,max("ram")),ssd=Math.max(1,max("ssd"))
+    if(games&&tier!=="min"){
+      if(state.scale==="uhd"&&gpu>0&&gpu<4)gpu=gpu===2?4:gpu+1
+      if(state.load==="240"||state.load==="144"&&gpu>=2)cpu=Math.max(3,cpu)
+    }
+    const mac=ai?ai.platform==="mac":state.selectedIds.has("mac_mini")
+    if(ai){
+      if(specs.length)notes.unshift("여러 작업을 선택해도 AI 하드웨어가 우선입니다. 다른 작업의 GPU·운영체제 요구 사항을 따로 확인하세요.")
+      cpu=ai.cpu;gpu=ai.gpu
+      ram=ai.mini?ai.ram:Math.max(ram,ai.ram);ssd=Math.max(ssd,ai.ssd)
+    }else if(mac){
+      ram={min:16,rec:24,high:32}[tier];gpu=0
+      if(specs.length>1)notes.unshift("Mac mini 기준입니다. 추가 작업의 macOS 지원 여부를 확인하세요.")
+    }else if(specs.length>1)notes.unshift("번갈아 사용하는 조건으로 부품별 높은 요구치를 적용했습니다. 동시 실행 시 메모리를 더 확보하세요.")
+    if(ai)guideIds.add("27")
+    if(!names.length)notes.push("위에서 작업을 선택하면 부품별 예시가 바뀝니다.")
+    el("specSelectionSummary").textContent=names.slice(0,2).join(" + ")+(names.length>2?" 외 "+(names.length-2)+"건":"")+(games?" · "+(state.scale==="uhd"?"4K":state.scale.toUpperCase())+" "+state.load+"Hz":"")||"일반 사무 예시"
+    renderSpecRows(cpu,gpu,ram,ssd,notes.slice(0,5),Array.from(guideIds),mac,ai)
   }
 
-  function updateSpecView() {
-    const tier = state.tier;
-    const selected = DATA.workloads.filter((w) => state.selectedIds.has(w.id));
-    const hasUnknownCustom = state.customUnmatchedTokens.length > 0;
-
-    if (selected.length === 0 && !hasUnknownCustom) {
-      el("specSelectionSummary").textContent = "선택된 작업이 없어 표준 사무·가벼운 작업 기준으로 표시합니다.";
-      renderSpecRows(1, 0, 16, 1, "60~85만 원대", ["작업을 1개 이상 고르거나 위 검색창에 직접 입력하면 맞춤 견적이 바로 계산됩니다."], ["36", "34"]);
-      return;
-    }
-
-    let cpu = 1;
-    let gpu = 0;
-    let ram = 16;
-    let ssd = 1;
-    let budgetRef = "75~110만 원대";
-    let rankScore = 0;
-    const notes = [];
-    const guideIds = new Set();
-
-    selected.forEach((w) => {
-      const spec = w.tiers[tier];
-      cpu = Math.max(cpu, spec.cpu);
-      gpu = Math.max(gpu, spec.gpu);
-      ram = Math.max(ram, spec.ram);
-      ssd = Math.max(ssd, spec.ssd);
-      const score = spec.cpu * 2 + spec.gpu * 3 + spec.ram / 16;
-      if (score >= rankScore) {
-        rankScore = score;
-        budgetRef = spec.budget;
-      }
-      notes.push(w.bottleneck);
-      w.guides.forEach((g) => guideIds.add(g));
-    });
-
-    if (hasUnknownCustom) {
-      const customSpec = DATA.customCategoryMap[state.customCategory][tier];
-      cpu = Math.max(cpu, customSpec.cpu);
-      gpu = Math.max(gpu, customSpec.gpu);
-      ram = Math.max(ram, customSpec.ram);
-      ssd = Math.max(ssd, customSpec.ssd);
-      const customScore = customSpec.cpu * 2 + customSpec.gpu * 3 + customSpec.ram / 16;
-      if (customScore >= rankScore) budgetRef = customSpec.budget;
-      notes.unshift(DATA.customCategoryMap[state.customCategory].note);
-      guideIds.add("35");
-      guideIds.add("36");
-    }
-
-    // 해상도 및 주사율 현실 보정 (공식 권장 RAM 초과 과잉 합산 방지)
-    if (state.scale === "uhd") {
-      if (gpu > 0 && gpu < 4 && tier !== "min") gpu += 1;
-      if (ssd < 3) ssd = 3;
-      if (ram < 32 && tier !== "min") ram = 32;
-      const hasHeavyCreatorOrAi = selected.some((w) => w.category === "creator" || w.category === "ai")
-        || (hasUnknownCustom && (state.customCategory === "creator" || state.customCategory === "ai"));
-      if (tier === "high" && hasHeavyCreatorOrAi && ram < 64) {
-        ram = 64;
-      }
-    } else if (state.scale === "fhd" && tier === "min" && gpu > 1 && selected.every((w) => w.category !== "ai")) {
-      gpu = Math.max(1, gpu - 1);
-    }
-
-    if (state.load === "240") {
-      if (cpu < 3 && tier !== "min") cpu = 3;
-    } else if (state.load === "144") {
-      const hasGame = selected.some((w) => w.category === "esports" || w.category === "aaa")
-        || (hasUnknownCustom && (state.customCategory === "esports" || state.customCategory === "aaa"));
-      if (hasGame && tier === "rec" && gpu >= 2 && cpu < 3) {
-        cpu = 3;
-      }
-    }
-
-    if (selected.length >= 2) {
-      notes.unshift("여러 작업을 한 PC에서 번갈아 쓰는 기준이므로 요구치를 중복 합산하지 않고, 가장 높은 공식 권장 기준(RAM " + ram + "GB)으로 맞췄습니다.");
-    }
-
-    const summaryNames = selected.map((w) => w.label.split(" (")[0]);
-    if (hasUnknownCustom) summaryNames.push("직접 입력(" + state.customUnmatchedTokens.join(", ") + ")");
-    const scaleText = state.scale === "uhd" ? "4K" : state.scale === "qhd" ? "QHD" : "FHD";
-    const loadText = state.load + "Hz 기준";
-    el("specSelectionSummary").textContent = summaryNames.slice(0, 3).join(" + ") + (summaryNames.length > 3 ? " 외 " + (summaryNames.length - 3) + "건" : "") + " · " + scaleText + " · " + loadText;
-
-    renderSpecRows(cpu, gpu, ram, ssd, budgetRef, notes.slice(0, 4), Array.from(guideIds).slice(0, 4));
-  }
-
-  function renderSpecRows(cpuIdx, gpuIdx, ramGb, ssdIdx, budgetText, notes, guideKeys) {
-    const cpuObj = DATA.cpuTiers.find((c) => c.level === cpuIdx) || DATA.cpuTiers[0];
-    const gpuObj = DATA.gpuTiers.find((g) => g.level === gpuIdx) || DATA.gpuTiers[0];
-    const ssdObj = DATA.ssdTiers.find((s) => s.level === ssdIdx) || DATA.ssdTiers[0];
-
-    const systemBase = cpuObj.watts + gpuObj.watts + (gpuObj.watts > 0 ? 100 : 60);
-    const margin = (gpuObj.level >= 4 || state.load === "240") ? 1.5 : 1.4;
-    const recWatt = gpuObj.watts === 0 ? 500 : roundUpWatt(Math.ceil(systemBase * margin));
-
-    state.lastCalc = { cpuWatts: cpuObj.watts, gpuWatts: gpuObj.watts, margin };
-
-    const ramGenNote = ramGb >= 32
-      ? "DDR5 2장 듀얼 채널 권장 (기존 AM4·DDR4 보드는 DDR4로 맞춤)"
-      : "8GB×2장 듀얼 채널 권장 (추후 언리얼·영상 작업 확장 시 32GB 선택)";
-    const psuNote = gpuObj.pcie5 ? "ATX 3.1 (12V-2x6 네이티브 케이블) 80 PLUS 골드 권장" : "정격 80 PLUS 브론즈·골드 이상";
-
-    const onlyMacMini = state.selectedIds.size === 1 && state.selectedIds.has("mac_mini") && state.customUnmatchedTokens.length === 0;
-    const ramStickLabel = ramGb >= 64 ? "32GB×2장" : ramGb === 32 ? "16GB×2장" : ramGb === 24 ? "24GB 구성" : "8GB×2장";
-    const rows = onlyMacMini ? [
-      ["칩셋 · CPU", "Apple M4 기본 또는 M4 Pro 12코어", "고정 12.7cm 폼팩터 · 10Gbps USB-C·Thunderbolt 포트 내장"],
-      ["통합 메모리", ramGb + "GB 통합 메모리", "구매 후 메모리 추가 증설 불가, AI·멀티태스킹은 24~32GB+ 권장"],
-      ["저장장치 구성", "내장 256~512GB + USB4 외장 NVMe 1~2TB", "APFS 포맷 외장 SSD 및 전용 M4 독 활용 권장"],
-      ["전원 · 소비전력", "내장 전원 어댑터 (실전 소비 20~65W급)", "별도 ATX 파워 불필요 · 주변기기 다수 연결 시 유전원 허브 권장"],
-      ["참고 예산 구간", budgetText, "애플 공홈·오픈마켓 옵션 및 외장 SSD 구성 기준 (시세 변동 가능)"]
-    ] : [
-      ["CPU (프로세서)", cpuObj.label, cpuObj.socketNote],
-      ["GPU · VRAM", gpuObj.label, "VRAM: " + gpuObj.vram + (gpuObj.lengthMm ? " · 통상 카드 길이 약 " + gpuObj.lengthMm + "mm 안팎" : "")],
-      ["시스템 램 (RAM)", ramGb + "GB (" + ramStickLabel + ")", ramGenNote],
-      ["저장장치 (SSD)", ssdObj.label, "작업용 PC는 디램(DRAM) 탑재 NVMe 권장"],
-      ["권장 파워 용량", recWatt + "W 정격 (" + margin + "배 여유 반영)", psuNote],
-      ["참고 예산 구간", budgetText, "조립 PC 부품 시장 기준 대략 구간 (출시·환율 시세에 따라 변동)"]
-    ];
-
-    const tbody = el("specTableBody");
+  function renderSpecRows(cpuIdx,gpuIdx,ramGb,ssdIdx,notes,guideKeys,mac,ai){
+    const cpuObj=DATA.cpuTiers[cpuIdx-1],gpuObj=DATA.gpuTiers[gpuIdx],ssdObj=DATA.ssdTiers[ssdIdx-1]
+    const halo=ai?.platform==="halo",onlyMacMini=!!(mac||halo)
+    LocalModels.show(ai,ramGb,gpuObj)
+    const extra=gpuIdx?100:70,margin=gpuObj.watts>=350?1.5:1.4
+    const recWatt=capacity(cpuObj.watts+gpuObj.watts+extra,margin,gpuObj.minW)
+    state.lastCalc={cpuWatts:cpuObj.watts,gpuWatts:gpuObj.watts,extra,margin}
+    const board=cpuIdx===6?"Z890 LGA1851":"B650 AM5"
+    const gpuModel=gpuObj.label+(gpuObj.vram?" "+gpuObj.vram+"GB":"")
+    const rows=halo?[
+      ["일체형 플랫폼","Ryzen AI Max+ 395","Radeon 8060S 내장 · XDNA 2 NPU","Ryzen AI Max+ 395 128GB"],
+      ["공유 메모리","128GB 구성 예시","CPU와 GPU가 공유합니다. 실제 할당량과 확장 가능 여부는 기기별로 확인하세요."],
+      ["저장장치","NVMe 2TB 예시","기기별 M.2 규격을 확인하세요.","M.2 NVMe 2TB"]
+    ]:mac?[
+      ["본체","Mac mini M4 · "+ramGb+"GB","통합 메모리 · 내장 SSD 512GB 예시","Mac mini M4 "+ramGb+"GB 512GB"],
+      ["외장 SSD","USB 10Gbps 1TB","별도 선택 사항 · 전면 USB 3 최대 10Gb/s","외장 SSD USB 10Gbps 1TB"]
+    ]:[
+      ["CPU",cpuObj.label,cpuObj.socketNote,cpuObj.label],
+      ["메인보드",board,"DDR5 · CPU 지원 BIOS와 메모리 목록 확인",board+" DDR5"],
+      ["그래픽",gpuModel,gpuIdx?"보드 전력 "+gpuObj.watts+"W · 제조사 시스템 전력 기준 "+gpuObj.minW+"W":"모니터 연결용 보드 출력 단자를 확인하세요.",gpuIdx?gpuModel:null],
+      ["메모리",ramGb+"GB ("+ramGb/2+"GB × 2)","DDR5 데스크톱용 · 두 장 한 세트 기준","DDR5 "+ramGb+"GB "+ramGb/2+"GBx2"],
+      ["SSD",ssdObj.label,"M.2 2280 슬롯과 방열판 간섭 확인","M.2 "+ssdObj.label],
+      ["파워",recWatt+"W 정격 예시","계산 여유 "+margin+"배 · 실제 그래픽카드 설명서 우선","ATX 3.1 파워 "+recWatt+"W"],
+      ["쿨러",board.split(" ")[1]+" 지원 제품","CPU 발열과 케이스 높이·라디에이터 규격 확인",board.split(" ")[1]+" CPU 쿨러"],
+      ["케이스","ATX 미들타워 예시","카드 길이와 전원선 공간을 호환 탭에서 확인하세요.","ATX 미들타워 케이스"]
+    ]
+    const tbody=el("specTableBody");
     tbody.innerHTML = "";
-    rows.forEach(([part, val, sub]) => {
+    rows.forEach(([part, val, sub, query]) => {
       const tr = document.createElement("tr");
       const td1 = document.createElement("td");
       td1.textContent = part;
@@ -376,6 +330,7 @@
       span.textContent = sub;
       td2.appendChild(strong);
       td2.appendChild(span);
+      if(query)td2.append(compare(query));
       tr.appendChild(td1);
       tr.appendChild(td2);
       tbody.appendChild(tr);
@@ -389,51 +344,19 @@
       bList.appendChild(li);
     });
 
+    el("sendToPowerBtn").parentElement.hidden=onlyMacMini
     el("powerCarryHint").textContent = "CPU " + cpuObj.watts + "W + GPU " + gpuObj.watts + "W 기준으로 파워 계산 탭으로 바로 전달합니다.";
 
     const gList = el("specGuideLinks");
-    gList.innerHTML = "";
-    guideKeys.forEach((key) => {
-      const g = DATA.blogGuides[key];
-      if (!g) return;
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.href = g.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = g.title;
-      li.appendChild(a);
-      gList.appendChild(li);
-    });
+    const fallbackKeys = guideKeys.includes("28") ? ["28", "24", "23"] : ["27", "9", "24"];
+    showGuides(gList, guideKeys.map(k => DATA.blogGuides[k]), fallbackKeys.map(k => DATA.blogGuides[k]));
 
-    let shopTitle = "이 사양 구성에 맞는 꿀템노트 추천템";
-    let shopItems = ["corsair_ddr5", "samsung_990pro", "artmu_dp14"];
-    let shopCta = "꿀템노트 크리에이터샵에서 전체 추천템 보기";
-    let shopHref = DATA.cshop.homeUrl;
-
-    if (onlyMacMini) {
-      shopTitle = "맥미니 셋업·외장 스토리지 추천 조합";
-      shopItems = ["quokkasee_dock", "belkin_tb4_5in1", "acasis_tb4"];
-      shopCta = "크리에이터샵 맥미니·호환 컬렉션 보기";
-    } else if (recWatt >= 900 || gpuObj.level >= 4) {
-      shopTitle = "고전력·대형 작업 구성 추천 부품 (ATX 3.1 · 1000W)";
-      shopItems = ["nzxt_1000w", "corsair_ddr5_cl30", "samsung_990pro"];
-      shopCta = "크리에이터샵 조립PC 업그레이드 컬렉션 보기";
-    } else if (recWatt >= 800) {
-      shopTitle = "권장 850W 파워·메모리·SSD 추천";
-      shopItems = ["micronix_850w", "corsair_ddr5", "samsung_990pro"];
-      shopCta = "크리에이터샵에서 850W·업그레이드템 보기";
-    } else if (recWatt >= 650 || gpuObj.pcie5) {
-      shopTitle = "권장 750W~850W 파워·메모리 추천";
-      shopItems = ["micronix_750w", "micronix_850w", "corsair_ddr5"];
-      shopCta = "크리에이터샵에서 추천 파워·램 보기";
-    } else {
-      shopTitle = "메모리·모니터 연결·거치 추천템";
-      shopItems = ["corsair_ddr5", "artmu_dp14", "camel_mss1h"];
-      shopCta = "크리에이터샵 16개 추천 상품 전체 보기";
-      shopHref = DATA.cshop.productsUrl;
-    }
-
+    const shopTitle=mac?"Mac mini 외장 스토리지와 도크":"함께 비교할 액세서리와 부품"
+    const shopItems=mac?["quokkasee_dock","acasis_tb4"]:halo?["samsung_t7_1tb"]:
+      [recWatt===1000?"nzxt_1000w":recWatt===850?"micronix_850w":recWatt===750?"micronix_750w":null,
+       ramGb===32?"corsair_ddr5":null,ssdIdx===2||ssdIdx===3?"samsung_990pro":null].filter(Boolean)
+    el("specShopBlock").hidden=!shopItems.length
+    const shopCta="크리에이터샵 전체 보기",shopHref=DATA.cshop.homeUrl
     renderShopBlock({
       listId: "specShopList",
       titleId: "specShopTitle",
@@ -452,7 +375,7 @@
       ramGb,
       ssdIdx,
       recWatt,
-      pcie5: gpuObj.pcie5
+      halo, intel:cpuIdx===6, gpuLabel:gpuObj.label, cpuLabel:cpuObj.label, ssdLabel:ssdObj.label
     };
     if (window.KKULTEM_3D && typeof window.KKULTEM_3D.updateBuild === "function") {
       window.KKULTEM_3D.updateBuild(buildCfg);
@@ -462,6 +385,7 @@
   }
 
   function initSpecTab() {
+    LocalModels.setup(updateSpecView);
     renderWorkloadGrid();
 
     let debounceTimer = null;
@@ -494,6 +418,7 @@
     bindSeg("#quickPresetBar", "preset", (key) => {
       const p = QUICK_PRESETS[key];
       if (!p) return;
+      clearTimeout(debounceTimer);state.customRaw="";
       state.selectedIds = new Set(p.ids);
       state.scale = p.scale;
       state.load = p.load;
@@ -509,15 +434,15 @@
     });
 
     bindSeg("#scaleSeg", "scale", (v) => {
-      state.scale = v;
+      syncSeg("#quickPresetBar","preset","");state.scale = v;
       updateSpecView();
     });
     bindSeg("#loadSeg", "load", (v) => {
-      state.load = v;
+      syncSeg("#quickPresetBar","preset","");state.load = v;
       updateSpecView();
     });
     bindSeg("#tierSeg", "tier", (v) => {
-      state.tier = v;
+      syncSeg("#quickPresetBar","preset","");state.tier = v;
       updateSpecView();
     });
 
@@ -537,14 +462,16 @@
     }
 
     el("sendToPowerBtn").addEventListener("click", () => {
+      el("cpuSelect").value=state.lastCalc.cpuWatts
+      el("gpuSelect").value=state.lastCalc.gpuWatts
       el("cpuWattInput").value = state.lastCalc.cpuWatts;
       el("gpuWattInput").value = state.lastCalc.gpuWatts;
-      el("extraWattRange").value = state.lastCalc.gpuWatts > 0 ? 100 : 70;
+      el("extraWattRange").value = state.lastCalc.extra;
       el("extraWattLabel").textContent = el("extraWattRange").value + "W";
       state.powerMargin = state.lastCalc.margin;
       syncSeg("#marginSeg", "margin", String(state.powerMargin));
       updatePowerView();
-      setActiveNav("power");
+      setActiveNav("power");window.scrollTo(0,0);
     });
 
     updateSpecView();
@@ -552,23 +479,12 @@
 
   function initPowerTab() {
     const cpuSel = el("cpuSelect");
-    DATA.cpuPresets.forEach((p, idx) => {
-      const opt = document.createElement("option");
-      opt.value = p.watts;
-      opt.textContent = p.label;
-      if (idx === 2) opt.selected = true;
-      cpuSel.appendChild(opt);
-    });
-
-    const gpuSel = el("gpuSelect");
-    DATA.gpuPresets.forEach((p, idx) => {
-      const opt = document.createElement("option");
-      opt.value = p.watts;
-      opt.textContent = p.label;
-      if (idx === 4) opt.selected = true;
-      gpuSel.appendChild(opt);
-    });
-
+    const gpuSel=el("gpuSelect")
+    for(const [sel,items] of [[cpuSel,DATA.cpuTiers],[gpuSel,DATA.gpuTiers]]){
+      sel.add(new Option("직접 입력",""))
+      for(const row of items)sel.add(new Option(row.label+" · "+row.watts+"W",row.watts))
+    }
+    cpuSel.value=el("cpuWattInput").value;gpuSel.value=el("gpuWattInput").value
     cpuSel.addEventListener("change", () => {
       el("cpuWattInput").value = cpuSel.value;
       updatePowerView();
@@ -577,8 +493,8 @@
       el("gpuWattInput").value = gpuSel.value;
       updatePowerView();
     });
-    el("cpuWattInput").addEventListener("input", updatePowerView);
-    el("gpuWattInput").addEventListener("input", updatePowerView);
+    el("cpuWattInput").addEventListener("input", ()=>{cpuSel.value="";updatePowerView()});
+    el("gpuWattInput").addEventListener("input", ()=>{gpuSel.value="";updatePowerView()});
     el("extraWattRange").addEventListener("input", () => {
       el("extraWattLabel").textContent = el("extraWattRange").value + "W";
       updatePowerView();
@@ -593,40 +509,36 @@
   }
 
   function updatePowerView() {
-    const cpuW = Math.max(0, Number(el("cpuWattInput").value) || 0);
-    const gpuW = Math.max(0, Number(el("gpuWattInput").value) || 0);
-    const extraW = Number(el("extraWattRange").value) || 100;
-    const totalMax = cpuW + gpuW + extraW;
-    const withMargin = Math.ceil(totalMax * state.powerMargin);
-    const rec = roundUpWatt(withMargin);
-    const loadPct = Math.min(100, Math.round((totalMax / rec) * 100));
-
-    el("powerTotalMax").textContent = totalMax + "W";
-    el("powerWithMargin").textContent = withMargin + "W";
-    el("powerRecommended").textContent = rec + "W";
-    el("powerLoadPercent").textContent = loadPct + "%";
-
-    const fill = el("powerMeterFill");
-    fill.style.width = loadPct + "%";
-    fill.style.backgroundColor = loadPct > 80 ? "var(--danger)" : loadPct > 70 ? "var(--warn)" : "var(--accent)";
-
-    el("powerEfficiencyNote").textContent = loadPct >= 45 && loadPct <= 70
-      ? "최대 부하 기준 50~70% 고효율 구간에 알맞게 들어가 소음과 효율이 안정적입니다."
-      : loadPct < 45
-      ? "여유가 매우 넉넉합니다. 추후 고전력 그래픽카드 업그레이드까지 대비한 구성입니다."
-      : "최대 부하 비중이 높은 편이므로 장시간 풀로드 작업이 잦다면 한 단계 위 정격을 권장합니다.";
-
-    const notes = [];
-    if (gpuW >= 220) {
-      notes.push("고전력 GPU 구간이므로 ATX 3.1 규격과 네이티브 12V-2x6 (16핀) 케이블 동봉 여부를 먼저 확인하세요.");
-      notes.push("기존 8핀 보조전원을 여러 개 꽂을 때는 Y자 분기선 1가닥이 아니라 개별 8핀 선으로 나눠 꽂아야 안전합니다.");
-    } else if (gpuW === 0) {
-      notes.push("내장 그래픽 구성으로 정격 500~600W 80 PLUS 인증 제품이면 소음과 효율 모두 충분합니다.");
-    } else {
-      notes.push("보급·중급 GPU 구간으로 보조전원 8핀 커넥터 수(1개 또는 2개)와 케이블 길이만 맞추면 무난합니다.");
+    const inputs=[el("cpuWattInput"),el("gpuWattInput")]
+    const [cpuW,gpuW]=inputs.map((input,i)=>{
+      const select=el(i?"gpuSelect":"cpuSelect")
+      if(select.value&&Number(select.value)!==input.valueAsNumber)select.value=""
+      return input.valueAsNumber
+    })
+    const invalid=inputs.some(input=>!input.validity.valid||input.value==="")
+    el("powerShopBlock").hidden=invalid
+    el("powerPrices").replaceChildren()
+    if(invalid){
+      for(const id of ["powerTotalMax","powerRecommended","powerWithMargin","powerLoadPercent"])el(id).textContent="계산 보류"
+      el("powerMeterFill").style.width="0"
+      el("powerEfficiencyNote").textContent="CPU는 25~400W, 그래픽은 0~700W 사이의 정수를 입력하세요."
+      el("powerNotesList").replaceChildren();return
     }
-    notes.push("케이스 하단 파워 장착 최대 깊이(mm)와 모듈러/직결 배선 여유도 함께 확인하세요.");
-
+    const extraW=Number(el("extraWattRange").value),totalMax=cpuW+gpuW+extraW
+    const withMargin=Math.ceil(totalMax*Math.round(state.powerMargin*10)/10)
+    const card=el("gpuSelect").value?DATA.gpuTiers.find(g=>g.watts===gpuW):null
+    const rec=capacity(totalMax,state.powerMargin,card?.minW||0)
+    const loadPct=Math.round(totalMax/rec*100)
+    el("powerTotalMax").textContent=totalMax+"W"
+    el("powerWithMargin").textContent=withMargin+"W"
+    el("powerRecommended").textContent=rec+"W"
+    el("powerLoadPercent").textContent=loadPct+"%"
+    el("powerMeterFill").style.width=loadPct+"%"
+    el("powerEfficiencyNote").textContent="예상 부하율은 전력 예산 ÷ 정격입니다. 실제 효율과 소음은 파워 모델과 부하에 따라 다릅니다."
+    const notes=[card?.minW?card.label+" 기준 시스템 전력 "+card.minW+"W 이상을 적용했습니다.":"입력 전력에 여유율을 적용한 예시입니다.",
+      "직접 입력한 전력에는 개별 카드의 제조사 하한이 적용되지 않습니다. 실제 권장 정격과 보조전원 종류를 확인하세요.",
+      "케이스의 파워 장착 길이와 배선 공간을 확인하세요."]
+    el("powerPrices").append(compare("ATX 3.1 파워 "+rec+"W"))
     const list = el("powerNotesList");
     list.innerHTML = "";
     notes.forEach((t) => {
@@ -635,22 +547,9 @@
       list.appendChild(li);
     });
 
-    let powerShopItems = ["micronix_850w", "nzxt_1000w"];
-    let powerShopTitle = "산출된 " + rec + "W 기준 여유 있는 ATX 3.1 풀모듈러 파워";
-    if (gpuW === 0) {
-      powerShopItems = ["quokkasee_dock", "belkin_tb4_5in1", "ugreen_cm767"];
-      powerShopTitle = "미니PC·내장 그래픽 책상 구성 추천템";
-    } else if (rec > 1000) {
-      powerShopItems = ["nzxt_1000w", "corsair_ddr5_cl30", "samsung_990pro"];
-      powerShopTitle = "고전력(1000W~1200W급) ATX 3.1 파워 · 핵심 부품 추천";
-    } else if (rec >= 900) {
-      powerShopItems = ["nzxt_1000w", "corsair_ddr5_cl30"];
-      powerShopTitle = "산출된 1000W 기준 ATX 3.1 풀모듈러 파워 추천";
-    } else if (rec <= 750) {
-      powerShopItems = ["micronix_750w", "micronix_850w"];
-      powerShopTitle = "산출된 " + rec + "W 기준 750W~850W ATX 3.1 풀모듈러 파워";
-    }
-
+    const powerShopItems=rec>1000?[]:rec>850?["nzxt_1000w"]:rec>750?["micronix_850w","nzxt_1000w"]:["micronix_750w","micronix_850w"]
+    const powerShopTitle="정격 "+rec+"W 이상 비교 후보"
+    el("powerShopBlock").hidden=!powerShopItems.length
     renderShopBlock({
       listId: "powerShopList",
       titleId: "powerShopTitle",
@@ -682,7 +581,7 @@
       el("gpuLengthVal").textContent = el("gpuLengthRange").value + "mm";
       updateGpuCase();
     });
-    el("caseCoolerLimit").addEventListener("input", updateGpuCase);
+    for(const id of ["caseWidth","gap","loss"])el(id).addEventListener("input",updateGpuCase);
     el("gpuWidthInput").addEventListener("input", updateGpuCase);
     el("frontRadCheck").addEventListener("change", updateGpuCase);
     bindSeg("#gpuCableSeg", "gpucable", (v) => {
@@ -713,37 +612,18 @@
   function updateGpuCase() {
     const rawCaseLen = Number(el("caseLengthRange").value);
     const hasRad = el("frontRadCheck").checked;
-    const effCaseLen = hasRad ? rawCaseLen - 30 : rawCaseLen;
-    const gpuLen = Number(el("gpuLengthRange").value);
-    const lenMargin = effCaseLen - gpuLen;
-
-    const coolerLimit = Number(el("caseCoolerLimit").value) || 165;
-    const gpuWidth = Number(el("gpuWidthInput").value) || 138;
-    const neededCableGap = state.gpuCable === "12v" ? 35 : 22;
-    const sideMargin = coolerLimit - (gpuWidth + neededCableGap);
-
-    const banner = el("gpuCaseVerdict");
-    banner.className = "verdict-banner";
-
-    if (lenMargin < 0 || sideMargin < -5) {
-      banner.classList.add("verdict-danger");
-      banner.textContent = "장착 불가 또는 측면 유리 간섭 위험 (주문 전 케이스 교체 필요)";
-    } else if (lenMargin < 15 || sideMargin < 5) {
-      banner.classList.add("verdict-warn");
-      banner.textContent = "간신히 들어가거나 커넥터 꺾임 주의 구간 (실측 필수)";
-    } else {
-      banner.classList.add("verdict-ok");
-      banner.textContent = "장착 여유 양호 (길이 +" + lenMargin + "mm / 측면 선 여유 +" + sideMargin + "mm)";
-    }
-
-    const details = [
-      "가로 길이: 실제 유효 공간 " + effCaseLen + "mm " + (hasRad ? "(전면 라디에이터 30mm 차감)" : "") + " 대비 GPU " + gpuLen + "mm -> 여유 " + lenMargin + "mm",
-      "측면 배선: 케이스 허용폭 " + coolerLimit + "mm 대비 카드 폭 " + gpuWidth + "mm + 커넥터 굴곡 여유 " + neededCableGap + "mm -> 차이 " + sideMargin + "mm",
-      state.gpuCable === "12v"
-        ? "12V-2x6(16핀) 케이블은 단자 앞에서 최소 35mm 이상 곧게 빼야 발열을 막을 수 있습니다."
-        : "8핀 케이블은 상대적으로 굽힘 허용 폭이 넓지만 측면 유리에 닿지 않도록 여유를 두세요."
-    ];
-
+    el("loss").hidden=el("lossLabel").hidden=!hasRad
+    const value=id=>el(id).validity.valid?el(id).valueAsNumber:NaN
+    const lenMargin=rawCaseLen-(hasRad?value("loss"):0)-Number(el("gpuLengthRange").value)
+    const sideMargin=value("caseWidth")-value("gpuWidthInput")-value("gap")
+    const banner=el("gpuCaseVerdict")
+    const bad=lenMargin<0||sideMargin<0
+    const check=!(lenMargin>0&&sideMargin>0)
+    banner.className="verdict-banner verdict-"+(bad?"danger":check?"warn":"ok")
+    banner.textContent=bad?"입력 치수상 공간 부족":check?"여유 확인 필요 · 실측값을 모두 확인하세요":"입력 범위에서 길이와 배선 공간에 여유가 있습니다."
+    const details=["길이 여유 "+(Number.isFinite(lenMargin)?lenMargin+"mm":"계산 보류"),
+      "측면 여유 "+(Number.isFinite(sideMargin)?sideMargin+"mm":"계산 보류"),
+      "CPU 쿨러 허용 높이로 측판 거리를 대신할 수 없습니다. 카드 두께와 슬롯 수, "+(state.gpuCable==="12v"?"16핀":"8핀")+" 케이블의 굽힘 기준도 확인하세요."]
     const list = el("gpuCaseDetails");
     list.innerHTML = "";
     details.forEach((d) => {
@@ -752,15 +632,14 @@
       list.appendChild(li);
     });
 
-    const gpuShopItems = state.gpuCable === "12v"
-      ? ["micronix_850w", "nzxt_1000w", "artmu_dp14"]
-      : ["micronix_850w", "artmu_dp14", "camel_mss1h"];
+    const gpuShopItems=["artmu_dp14"]
+    el("gpuShopBlock").hidden=check
     renderShopBlock({
       listId: "gpuShopList",
       titleId: "gpuShopTitle",
       linkId: "gpuShopLink",
       disclosureId: "gpuShopDisclosure",
-      title: state.gpuCable === "12v" ? "12V-2x6 네이티브 파워 · VESA 인증 DP 케이블" : "그래픽카드 배선·모니터 연결 추천템",
+      title: "모니터 연결용 케이블 비교",
       itemIds: gpuShopItems,
       ctaText: "크리에이터샵에서 관련 부품 보기",
       ctaHref: DATA.cshop.homeUrl
@@ -772,47 +651,25 @@
     const cable = el("cableSpecSelect").value;
     const ssd = el("ssdDriveSelect").value;
 
-    const mapMbps = { usb2: 0.48, gen1: 5, gen2: 10, gen2x2: 20, mac_usb4: 40, win_usb4: 40, usb4: 40 };
-    const portG = mapMbps[port];
-    const cableG = mapMbps[cable];
-    const ssdG = mapMbps[ssd];
-
-    let realG = Math.min(portG, cableG, ssdG);
-    let macCapNote = null;
-
-    // 맥 USB4/썬더볼트는 USB 3.2 Gen2x2(20Gbps) 미지원 -> 10Gbps로 하향 협상
-    if (port === "mac_usb4" && ssd === "gen2x2") {
-      realG = Math.min(realG, 10);
-      macCapNote = "애플 맥(맥미니·맥북)은 40Gbps 포트가 있어도 USB 3.2 Gen2x2(20Gbps) 규격을 지원하지 않아 자동으로 10Gbps로 내려가 동작합니다.";
+    const rates={none:0,usb2:.48,gen1:5,gen2:10,gen2x2:20,mac_usb4:40,win_usb4:40,usb4:40}
+    const portG=rates[port],cableG=rates[cable],ssdG=rates[ssd]
+    const macCapNote=portG===40&&ssd==="gen2x2"
+    const fallback=ssd==="usb4"&&Math.min(portG,cableG)<40
+    const realG=Math.min(portG,cableG,ssdG,macCapNote||fallback?10:40)
+    const hints=["표시값은 연결 규격의 상한입니다. 실제 파일 전송 속도는 저장장치, 허브와 발열 등에도 영향을 받습니다."]
+    let msg="공통 지원 규격을 기준으로 최대 "+realG+"Gbps입니다."
+    if(macCapNote){
+      msg=port==="win_usb4"?"Gen2x2 지원 미확인 · USB 3 10Gbps 지원 가정":"USB 3 경로에서 최대 10Gbps입니다."
+      hints.push("USB4 40Gbps와 USB 3.2 Gen2x2는 별도 규격입니다. 양쪽 모두 Gen2x2를 지원한다면 해당 포트를 선택하세요.")
     }
-    if (ssdG >= 20 && cable === "gen2") {
-      realG = Math.min(realG, 10);
-    }
-
-    const speedMap = {
-      0.48: { label: "약 35~45 MB/s (USB 2.0 병목)", pct: 8, level: "danger", text: "충전 전용 선이나 USB 2.0 포트 때문에 속도가 10분의 1 이하로 떨어졌습니다." },
-      5: { label: "약 400~500 MB/s (5Gbps 동작)", pct: 22, level: "warn", text: "문서·사진 백업은 무난하지만 고속 SSD 성능을 절반도 쓰지 못하고 있습니다." },
-      10: { label: "약 900~1,050 MB/s (10Gbps 동작)", pct: 48, level: macCapNote ? "warn" : "ok", text: macCapNote ? "맥 + 20Gbps SSD 조합으로 10Gbps로 제한됩니다." : "안정적인 주력 고속 구간입니다. 발열 관리만 챙기면 4K 편집에도 무난합니다." },
-      20: { label: "약 1,800~2,050 MB/s (20Gbps 동작)", pct: 72, level: "ok", text: "윈도우 Gen2x2 직결 포트와 규격 케이블이 맞아 제 속도가 나옵니다." },
-      40: { label: "약 2,800~3,600+ MB/s (USB4 · TB4 동작)", pct: 100, level: "ok", text: "최고 속도 구간입니다. 대용량 파일 연속 복사 시 알루미늄 방열 바디 여부를 확인하세요." }
-    };
-
-    const res = speedMap[realG] || speedMap[10];
-    const banner = el("ssdSpeedVerdict");
-    banner.className = "verdict-banner verdict-" + res.level;
-    banner.textContent = res.text;
-
-    el("ssdSpeedLabel").textContent = res.label;
-    const fill = el("ssdSpeedFill");
-    fill.style.width = res.pct + "%";
-    fill.style.backgroundColor = res.level === "danger" ? "var(--danger)" : res.level === "warn" ? "var(--warn)" : "var(--accent)";
-
-    const hints = [];
-    if (macCapNote) hints.push(macCapNote);
-    if (cable === "usb2") hints.push("PD 100W 고속 충전 케이블 상당수는 데이터선이 USB 2.0(480Mbps)만 연결돼 있으니 SSD 동봉 번들 선으로 교체하세요.");
-    if (port === "usb2") hints.push("본체 전면이나 저가 무전원 허브 대신 PC 뒷면 메인보드 직결 포트 또는 맥 후면 포트에 직접 연결하세요.");
-    if (hints.length === 0) hints.push("현재 선택한 포트·케이블·SSD 3단계 조합에 큰 병목 함정이 없습니다. 수십 GB 연속 쓰기 시 SLC 캐시 소진 및 방열만 점검하세요.");
-
+    if(fallback){msg="USB 3 호환 모드를 지원하는지 확인하세요.";hints.push("USB 3 최대 10Gbps로 동작하는 경우의 예시입니다. 호환 모드가 없으면 연결되지 않을 수 있습니다.")}
+    if(realG<10)msg="가장 낮은 연결 규격이 "+realG+"Gbps입니다."
+    if(cable==="none"){msg="데이터 전송 불가";hints.splice(0,hints.length,"충전 전용 선은 데이터 전송이 안 됩니다. SSD 동봉 선이나 지원 규격이 명시된 데이터 케이블을 사용하세요.")}
+    else if(cableG<Math.min(portG,ssdG))hints.push("컴퓨터와 SSD를 동봉 케이블로 직접 연결해 비교하세요.")
+    el("ssdSpeedVerdict").className="verdict-banner verdict-"+(!realG?"danger":realG<ssdG||macCapNote?"warn":"ok")
+    el("ssdSpeedVerdict").textContent=msg
+    el("ssdSpeedLabel").textContent=realG+" Gbps"+(realG&&fallback?" (호환 가정)":"")
+    el("ssdSpeedFill").style.width=realG/40*100+"%"
     const list = el("ssdSpeedDetails");
     list.innerHTML = "";
     hints.forEach((h) => {
@@ -821,18 +678,31 @@
       list.appendChild(li);
     });
 
-    let ssdItems = ["ugreen_cm767", "samsung_t7_1tb", "acasis_tb4"];
-    let ssdTitle = "현재 연결 규격에 맞춘 외장 SSD · 인클로저";
-    if (port === "mac_usb4" && ssd === "usb4") {
-      ssdItems = ["acasis_tb4", "belkin_tb4_5in1", "quokkasee_dock"];
-      ssdTitle = "맥 40Gbps 풀스피드 · 썬더볼트4 도킹 추천 조합";
-    } else if (port === "mac_usb4") {
-      ssdItems = ["quokkasee_dock", "satechi_hub", "belkin_tb4_5in1"];
-      ssdTitle = "맥미니 M4 책상 확장 · 병목 없는 외장 스토리지";
-    } else if (ssd === "gen2x2") {
-      ssdItems = ["samsung_t9_2tb", "acasis_tb4", "samsung_t7_1tb"];
-      ssdTitle = "20Gbps~40Gbps 초고속 외장 SSD 추천";
+    let ssdItems = ["samsung_t7_1tb", "ugreen_cm767"];
+    let ssdTitle = "10Gbps 완제품과 빈 케이스 비교";
+    if (fallback || cableG < Math.min(portG, ssdG, macCapNote ? 10 : 40)) {
+      ssdTitle = "새 SSD를 사기 전에 동봉 케이블부터 확인하세요";
+      ssdItems = [];
+    } else if (portG < ssdG) {
+      ssdTitle = "다른 포트에서 먼저 확인하세요. SSD 교체만으로는 속도가 늘지 않아요.";
+      ssdItems = [];
+    } else if (macCapNote) {
+      ssdTitle = "용량을 더 늘릴 때만 비교하세요. 독을 추가해도 이 SSD의 20Gbps를 보장하지 않습니다.";
+    } else if (realG === 40) {
+      ssdItems = ["acasis_tb4"];
+      ssdTitle = "여분의 NVMe SSD가 있다면 비교할 외장 케이스";
+    } else if (realG === 20) {
+      ssdItems = ["samsung_t9_2tb"];
+      ssdTitle = "20Gbps 지원 포트에서 비교할 외장 SSD";
+    } else if (realG < 10) {
+      ssdItems = [];
+      ssdTitle = "연결 규격을 확인한 뒤 필요한 용량을 결정하세요.";
     }
+    const hideOffer = ssdItems.length === 0;
+    el("ssdShopLink").hidden = hideOffer;
+    el("ssdShopLink").style.display = hideOffer ? "none" : "";
+    el("ssdShopDisclosure").hidden = hideOffer;
+    el("ssdShopList").hidden = hideOffer;
 
     renderShopBlock({
       listId: "ssdShopList",
@@ -841,7 +711,7 @@
       disclosureId: "ssdShopDisclosure",
       title: ssdTitle,
       itemIds: ssdItems,
-      ctaText: "크리에이터샵에서 외장 SSD · 독 보기",
+      ctaText: "크리에이터샵 전체 보기",
       ctaHref: DATA.cshop.homeUrl
     });
   }
@@ -865,10 +735,10 @@
       banner.textContent = "물리적 호환 불가 (" + reqGen.toUpperCase() + " 전용 보드에 " + state.ramGen.toUpperCase() + " 램 장착 불가)";
     } else if (state.ramCount === 1) {
       banner.classList.add("verdict-warn");
-      banner.textContent = "장착은 가능하지만 1장(싱글 채널) 구성이라 대역폭 손실이 생깁니다";
+      banner.textContent = "세대 일치 · 한 장 구성은 듀얼 채널보다 대역폭이 작을 수 있습니다.";
     } else {
       banner.classList.add("verdict-ok");
-      banner.textContent = "정상 호환 (" + reqGen.toUpperCase() + " 규격 일치 · " + state.ramCount + "장 구성)";
+      banner.textContent = "슬롯 수·지원 용량 확인 필요 (" + reqGen.toUpperCase() + " 규격 일치 · " + state.ramCount + "장 구성)";
     }
 
     const details = [];
@@ -880,9 +750,9 @@
         ? "DDR5는 모듈 기판 안에 PMIC(전원 관리 칩)가 들어가며, 기본 4800MT/s 이상 고대역폭으로 동작합니다."
         : "DDR4 1.2V 플랫폼입니다. 기존 램에 추가 장착 시 동일 클럭·용량 짝을 맞춰 듀얼 채널을 유지하세요.");
       details.push(state.ramCount === 4
-        ? "DDR5에서 4장 풀뱅크 구성 시 기본 클럭 하향이나 XMP/EXPO 안정화 제한이 걸릴 수 있으므로, 대용량이 필요하면 2장(32GB×2 또는 48GB×2) 세트가 안정적입니다."
+        ? "슬롯이 4개 이상인지 먼저 확인하세요. 4장 구성 시 기본 클럭 하향이나 XMP/EXPO 안정화 제한이 걸릴 수 있으므로, 대용량이 필요하면 2장(32GB×2 또는 48GB×2) 세트가 안정적입니다."
         : state.ramCount === 2
-        ? "메인보드 매뉴얼상 권장 2·4번 슬롯에 2장을 꽂아 듀얼 채널을 활성화하세요."
+        ? "메인보드 설명서의 두 장 권장 슬롯 위치와 메모리 호환 목록을 확인하세요."
         : "나중을 위해 1장만 꽂기보다 동일 규격 2장 세트로 맞추면 게임·작업 체감 성능이 안정적입니다.");
       details.push(plat === "am5" || plat === "lga1851"
         ? "최신 소켓(AM5·LGA1851)에서는 기존 구형 CPU 쿨러의 나사 간격·브래킷 호환 여부도 함께 확인하세요."
@@ -897,6 +767,7 @@
       list.appendChild(li);
     });
 
+    el("ramShopBlock").hidden=!compatible||reqGen!=="ddr5";
     const ramItems = reqGen === "ddr5"
       ? ["corsair_ddr5", "corsair_ddr5_cl30", "corsair_ddr5_cl36_white"]
       : ["samsung_990pro", "micronix_850w", "ugreen_cm767"];
@@ -905,7 +776,7 @@
       titleId: "ramShopTitle",
       linkId: "ramShopLink",
       disclosureId: "ramShopDisclosure",
-      title: reqGen === "ddr5" ? "DDR5-6000 2장 듀얼 채널 (CL36·CL30·화이트) 추천" : "기존 DDR4 보드 업그레이드 · 스토리지 추천템",
+      title: reqGen === "ddr5" ? "DDR5-6000 CL36 32GB 두 가지 색상" : "기존 DDR4 보드 업그레이드 · 스토리지 추천템",
       itemIds: ramItems,
       ctaText: "크리에이터샵에서 PC 업그레이드템 보기",
       ctaHref: reqGen === "ddr5" ? DATA.cshop.homeUrl : DATA.cshop.productsUrl
@@ -921,11 +792,17 @@
       el("customQueryInput").value = q;
       parseNaturalInput(q);
     }
+    if(params.has("engine")||params.has("platform")){
+      if(["min","rec","high"].includes(params.get("tier"))){state.tier=params.get("tier");syncSeg("#tierSeg","tier",state.tier)}
+      state.selectedIds=new Set(["llm_ai"]);state.customUnmatchedTokens=[]
+      el("customQueryInput").value="";state.customRaw="";el("customFallbackBox").hidden=true
+      LocalModels.pick(params.get("platform")||"rtx",params.get("engine"));syncWorkloadCheckboxes();updateSpecView()
+    }
     const cpu = params.get("cpu");
     const gpu = params.get("gpu");
     const margin = params.get("margin");
-    if (cpu !== null) el("cpuWattInput").value = cpu;
-    if (gpu !== null) el("gpuWattInput").value = gpu;
+    if (cpu !== null){el("cpuSelect").value="";el("cpuWattInput").value = cpu;}
+    if (gpu !== null){el("gpuSelect").value="";el("gpuWattInput").value = gpu;}
     if (margin && ["1.3", "1.4", "1.5"].includes(margin)) {
       state.powerMargin = parseFloat(margin);
       syncSeg("#marginSeg", "margin", margin);
@@ -952,6 +829,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     if (el("navShopLink")) el("navShopLink").href = DATA.cshop.homeUrl;
     if (el("footerShopLink")) el("footerShopLink").href = DATA.cshop.homeUrl;
+    refreshStaticGuides();
     initTabs();
     initSpecTab();
     initPowerTab();
